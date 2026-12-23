@@ -1,0 +1,40 @@
+{
+  "name": "evoslab",
+  "version": "0.15.3",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://minh27ten.itch.io/evoslab",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/minh27ten/evoslab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/minh27ten/evoslab/issues"
+  },
+  "scripts": {
+    "dev": "vite --port=3000",
+    "lint": "tsc --noEmit",
+    "test": "node scripts/run-tests.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "vite preview",
+    "clean": "node -e \"import('node:fs').then(fs=>fs.rmSync('dist',{recursive:true,force:true}))\""
+  },
+  "dependencies": {
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1"
+  },
+  "devDependencies": {
+    "@fontsource/space-mono": "^5.3.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "appName": "EvoSlab",
+  "slug": "evoslab",
+  "edition": "single",
+  "outDir": "dist",
+  "filename": "EvoSlab.html",
+  "titleTemplate": "EvoSlab v{{version}} — Offline Artificial Life &amp; Evolution Simulator"
+}
