@@ -552,11 +552,11 @@ export const WorldMinimap = memo(
     >
       <div className="bg-[#FFE600] border-b-2 border-black px-1.5 py-0.5 flex items-center justify-between gap-1">
         <div className="flex items-center gap-1 min-w-0">
-          <span className="text-[9px] font-bold uppercase tracking-wider text-black">MAP</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-black">MAP</span>
           <span
             ref={zoomLabelRef}
             data-testid="minimap-zoom-readout"
-            className="border border-black bg-white text-black px-1 text-[9px] font-bold tabular-nums leading-tight"
+            className="border border-black bg-white text-black px-1 text-[10px] font-bold tabular-nums leading-tight"
           >
             1.0x
           </span>
@@ -571,7 +571,7 @@ export const WorldMinimap = memo(
             data-testid="btn-minimap-zoom-out"
             aria-label="Zoom out camera (-)"
             title="Zoom out (-)"
-            className="brutal-btn-sm bg-white bg-dark-focus text-black px-1 py-0 text-[9px] font-bold leading-tight"
+            className="brutal-btn-sm bg-white bg-dark-focus text-black px-1 py-0 text-[10px] font-bold leading-tight"
           >
             -
           </button>
@@ -584,7 +584,7 @@ export const WorldMinimap = memo(
             data-testid="btn-minimap-reset"
             aria-label="Reset camera zoom (0)"
             title="Reset zoom 1:1 (0)"
-            className="brutal-btn-sm bg-white bg-dark-focus text-black px-1 py-0 text-[9px] font-bold leading-tight"
+            className="brutal-btn-sm bg-white bg-dark-focus text-black px-1 py-0 text-[10px] font-bold leading-tight"
           >
             1:1
           </button>
@@ -597,7 +597,7 @@ export const WorldMinimap = memo(
             data-testid="btn-minimap-zoom-in"
             aria-label="Zoom in camera (+)"
             title="Zoom in (+)"
-            className="brutal-btn-sm bg-white bg-dark-focus text-black px-1 py-0 text-[9px] font-bold leading-tight"
+            className="brutal-btn-sm bg-white bg-dark-focus text-black px-1 py-0 text-[10px] font-bold leading-tight"
           >
             +
           </button>

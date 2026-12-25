@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { APP_VERSION, createStorageConfig } from './appMeta.ts';
 
-test('APP_VERSION defaults to 0.15.3 outside Vite build', () => {
-  assert.equal(APP_VERSION, '0.15.3');
+test('APP_VERSION defaults to 0.15.4 outside Vite build', () => {
+  assert.equal(APP_VERSION, '0.15.4');
 });
 
 test('createStorageConfig returns unified evoslab_v01_db and v0.1-v0.11 storage keys without pro prefix', () => {
@@ -91,6 +91,7 @@ test('createStorageConfig normalizes patch versions to major.minor series', () =
   const patchL = createStorageConfig('0.15.1');
   const patchM = createStorageConfig('0.15.2');
   const patchN = createStorageConfig('0.15.3');
+  const patchO = createStorageConfig('0.15.4');
 
   assert.equal(patchA.metaArchiveStorageKey, 'evoslab:v0.1:meta-archive');
   assert.equal(patchB.metaArchiveStorageKey, 'evoslab:v0.1:meta-archive');
@@ -130,4 +131,7 @@ test('createStorageConfig normalizes patch versions to major.minor series', () =
   assert.equal(patchN.workspacePrefsStorageKey, 'evoslab:v0.15:workspace-prefs');
   assert.equal(patchN.metaArchiveStorageKey, 'evoslab:v0.15:meta-archive');
   assert.equal(patchN.workspaceSlotsStorageKey, 'evoslab:v0.15:saved-slots');
+  assert.equal(patchO.workspacePrefsStorageKey, 'evoslab:v0.15:workspace-prefs');
+  assert.equal(patchO.metaArchiveStorageKey, 'evoslab:v0.15:meta-archive');
+  assert.equal(patchO.workspaceSlotsStorageKey, 'evoslab:v0.15:saved-slots');
 });

@@ -135,27 +135,27 @@ export const MetaEvolutionPanel = memo(function MetaEvolutionPanel({
 
           <div className="grid grid-cols-2 gap-1.5 text-[10px] font-bold tabular-nums" data-testid="meta-live-metrics">
             <div className="border-2 border-black bg-[#FFF6B3] p-1.5">
-              <div className="text-[9px] uppercase tracking-wider text-black">Morph. Diversity</div>
+              <div className="text-[10px] uppercase tracking-wider text-black">Morph. Diversity</div>
               <div>{(safeFinite(liveMetrics.morphologicalDiversity) * 100).toFixed(1)}%</div>
             </div>
             <div className="border-2 border-black bg-[#FFF6B3] p-1.5">
-              <div className="text-[9px] uppercase tracking-wider text-black">Species Entropy</div>
+              <div className="text-[10px] uppercase tracking-wider text-black">Species Entropy</div>
               <div>{(safeFinite(liveMetrics.speciesEntropy) * 100).toFixed(1)}%</div>
             </div>
             <div className="border-2 border-black bg-[#FFF6B3] p-1.5">
-              <div className="text-[9px] uppercase tracking-wider text-black">Mean Lifespan</div>
+              <div className="text-[10px] uppercase tracking-wider text-black">Mean Lifespan</div>
               <div>{safeFinite(liveMetrics.meanLifespan).toFixed(1)} ticks</div>
             </div>
             <div className="border-2 border-black bg-[#FFF6B3] p-1.5">
-              <div className="text-[9px] uppercase tracking-wider text-black">Object Interaction</div>
+              <div className="text-[10px] uppercase tracking-wider text-black">Object Interaction</div>
               <div>{safeFinite(liveMetrics.objectInteractionRate).toFixed(1)} /100t</div>
             </div>
             <div className="border-2 border-black bg-[#FFF6B3] p-1.5">
-              <div className="text-[9px] uppercase tracking-wider text-black">Spatial Entropy</div>
+              <div className="text-[10px] uppercase tracking-wider text-black">Spatial Entropy</div>
               <div>{(safeFinite(liveMetrics.spatialEntropy) * 100).toFixed(1)}%</div>
             </div>
             <div className="border-2 border-black bg-[#FFE600] p-1.5">
-              <div className="text-[9px] uppercase tracking-wider text-black">Composite Score</div>
+              <div className="text-[10px] uppercase tracking-wider text-black">Composite Score</div>
               <div>{(safeFinite(liveMetrics.compositeScore) * 100).toFixed(1)}%</div>
             </div>
           </div>

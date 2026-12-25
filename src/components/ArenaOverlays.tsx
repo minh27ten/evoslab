@@ -177,7 +177,7 @@ export const ArenaOverlays = memo(function ArenaOverlays({
             type="button"
             onClick={onNextTourShot}
             data-testid="btn-tour-next"
-            className="brutal-btn-sm bg-white bg-dark-focus text-black px-1.5 py-0 text-[9px] font-bold"
+            className="brutal-btn-sm bg-white bg-dark-focus text-black px-1.5 py-0 text-[10px] font-bold"
             title="Next Auto-Tour shot (N)"
             aria-label="Next Auto-Tour shot"
           >
@@ -186,7 +186,7 @@ export const ArenaOverlays = memo(function ArenaOverlays({
           <button
             type="button"
             onClick={onToggleTour}
-            className="brutal-btn-sm bg-white bg-dark-focus text-black px-1.5 py-0 text-[9px] font-bold"
+            className="brutal-btn-sm bg-white bg-dark-focus text-black px-1.5 py-0 text-[10px] font-bold"
             title="Pause Auto-Tour (A)"
           >
             PAUSE · A
@@ -227,7 +227,7 @@ export const ArenaOverlays = memo(function ArenaOverlays({
             aria-live="polite"
             className="pointer-events-auto max-w-[min(520px,100%)] border-[3px] border-black bg-[#FFF6B3] text-black px-2 py-1 text-[10px] font-bold brutal-shadow-sm flex flex-wrap items-center justify-center gap-1.5"
           >
-            <span className="border border-black bg-[#FF2E93] text-black px-1.5 py-0 text-[9px] font-bold uppercase">
+            <span className="border border-black bg-[#FF2E93] text-black px-1.5 py-0 text-[10px] font-bold uppercase">
               {dispatch.tag}
             </span>
             <span>{dispatch.summary}</span>
@@ -235,7 +235,7 @@ export const ArenaOverlays = memo(function ArenaOverlays({
               type="button"
               onClick={onDispatchJump}
               data-testid="btn-dispatch-jump"
-              className="brutal-btn-sm bg-[#FFE600] bg-dark-focus text-black px-1.5 py-0 text-[9px] font-bold"
+              className="brutal-btn-sm bg-[#FFE600] bg-dark-focus text-black px-1.5 py-0 text-[10px] font-bold"
             >
               {dispatch.actionLabel}
             </button>
@@ -244,7 +244,7 @@ export const ArenaOverlays = memo(function ArenaOverlays({
               onClick={onMuteDispatch}
               data-testid="btn-dispatch-mute"
               title="Mute automatic terrarium dispatches"
-              className="brutal-btn-sm bg-white bg-dark-focus text-black px-1 py-0 text-[9px] font-bold"
+              className="brutal-btn-sm bg-white bg-dark-focus text-black px-1 py-0 text-[10px] font-bold"
             >
               MUTE
             </button>
@@ -279,14 +279,14 @@ export const ArenaOverlays = memo(function ArenaOverlays({
             <div className="flex items-center gap-1">
               {telemetry.stats.disturbance.kind !== 'none' && (
                 <span
-                  className="px-1.5 py-0.5 bg-[#FF2E93] border border-black text-[9px] font-bold uppercase text-black"
+                  className="px-1.5 py-0.5 bg-[#FF2E93] border border-black text-[10px] font-bold uppercase text-black"
                   data-testid="legend-disturbance"
                 >
                   !{telemetry.stats.disturbance.kind.replace('_', ' ')}
                 </span>
               )}
               <span
-                className="px-1.5 py-0.5 bg-[#FFE600] border border-black text-[9px] font-bold uppercase"
+                className="px-1.5 py-0.5 bg-[#FFE600] border border-black text-[10px] font-bold uppercase"
                 data-testid="legend-season"
               >
                 {telemetry.stats.season.toUpperCase()} ·{' '}

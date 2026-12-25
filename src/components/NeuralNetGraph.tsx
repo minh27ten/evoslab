@@ -293,7 +293,7 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2 text-[9.5px] font-bold">
+      <div className="flex items-center justify-between gap-2 text-[10px] font-bold">
         <span className="uppercase tracking-wide text-black">
           IN → T1 ({t1Nodes.length}/{MAX_HIDDEN_TIER1}) → T2 ({t2Nodes.length}/{MAX_HIDDEN_TIER2}) → OUT
         </span>
@@ -301,7 +301,7 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
           type="button"
           onClick={() => setViewMode((m) => (m === 'active' ? 'all' : 'active'))}
           data-testid="btn-neural-view-mode"
-          className={`brutal-btn-sm bg-dark-focus px-1.5 py-0.5 text-[9px] font-bold ${
+          className={`brutal-btn-sm bg-dark-focus px-1.5 py-0.5 text-[10px] font-bold ${
             viewMode === 'all' ? 'bg-[#FFE600] text-black' : 'bg-white text-black'
           }`}
           title="Toggle between active/connected sensors and all 32 sensory inputs"
@@ -607,7 +607,7 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
         })}
       </svg>
 
-      <div className="border-2 border-black bg-[#FFF6B3] px-2 py-1 text-[9.5px] font-bold truncate tabular-nums">
+      <div className="border-2 border-black bg-[#FFF6B3] px-2 py-1 text-[10px] font-bold truncate tabular-nums">
         {focusInfo ?? 'Hover or click any neuron to trace its circuit'}
       </div>
 

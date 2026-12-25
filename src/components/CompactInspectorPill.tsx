@@ -95,13 +95,13 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
       />
       <span className="shrink-0" data-testid="inspector-creature-id">#{data.id}</span>
       <span
-        className="border border-black px-1 py-0 uppercase text-[9px] text-black shrink-0"
+        className="border border-black px-1 py-0 uppercase text-[10px] text-black shrink-0"
         style={{ background: diet.bg }}
       >
         {diet.label.slice(0, 4)}
       </span>
       <span
-        className={`border border-black bg-[#FFF6B3] px-1 py-0 text-[9px] min-w-0 truncate ${
+        className={`border border-black bg-[#FFF6B3] px-1 py-0 text-[10px] min-w-0 truncate ${
           bothDrawersOpen && !glassMode ? 'max-w-[92px]' : ''
         }`}
       >
@@ -109,16 +109,16 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
       </span>
       <span className="shrink-0">F{data.genome.generation}</span>
       {!bothDrawersOpen && (
-        <span className="border border-black bg-[#FFF6B3] px-1 py-0 text-[9px] shrink-0">
+        <span className="border border-black bg-[#FFF6B3] px-1 py-0 text-[10px] shrink-0">
           {hiddenCount}H
         </span>
       )}
       {data.alive ? (
-        <span className="border border-black bg-[#FFE600] px-1 py-0 text-[9px] shrink-0">
+        <span className="border border-black bg-[#FFE600] px-1 py-0 text-[10px] shrink-0">
           {energyPct.toFixed(0)}% E
         </span>
       ) : (
-        <span className="border border-black bg-[#FF2E93] px-1 py-0 text-[9px] shrink-0">
+        <span className="border border-black bg-[#FF2E93] px-1 py-0 text-[10px] shrink-0">
           DECEASED
         </span>
       )}
@@ -126,7 +126,7 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
         <>
           <span
             data-testid="pill-tour-tag"
-            className="border border-black bg-[#FFE600] px-1 py-0 text-[9px] shrink-0"
+            className="border border-black bg-[#FFE600] px-1 py-0 text-[10px] shrink-0"
             title={tourLabel}
           >
             TOUR · {tourShortTag ?? 'LIVE'}
@@ -138,7 +138,7 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
               data-testid="btn-tour-next"
               title="Next Auto-Tour shot (N)"
               aria-label="Next Auto-Tour shot"
-              className="brutal-btn-sm shrink-0 bg-white bg-dark-focus text-black px-1 py-0 text-[9px] font-bold"
+              className="brutal-btn-sm shrink-0 bg-white bg-dark-focus text-black px-1 py-0 text-[10px] font-bold"
             >
               »
             </button>
@@ -148,7 +148,7 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
         compactAction && (
           <span
             data-testid="pill-live-action"
-            className="border border-black px-1 py-0 text-[9px] text-black shrink-0"
+            className="border border-black px-1 py-0 text-[10px] text-black shrink-0"
             style={{ background: compactAction.bg }}
           >
             {compactAction.label}
@@ -157,7 +157,7 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
       )}
       <button
         type="button"
-        className={`brutal-btn-sm shrink-0 px-1.5 py-0 text-[9px] font-bold inline-flex items-center gap-0.5 ${
+        className={`brutal-btn-sm shrink-0 px-1.5 py-0 text-[10px] font-bold inline-flex items-center gap-0.5 ${
           followSelected ? 'bg-[#FF2E93] bg-pink-focus text-black' : 'bg-white bg-dark-focus text-black'
         }`}
         onClick={onToggleFollow}
@@ -172,7 +172,7 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
       {onToggleFollowHeir && (
         <button
           type="button"
-          className={`brutal-btn-sm shrink-0 px-1.5 py-0 text-[9px] font-bold ${
+          className={`brutal-btn-sm shrink-0 px-1.5 py-0 text-[10px] font-bold ${
             followHeir ? 'bg-[#FFE600] bg-dark-focus text-black' : 'bg-white bg-dark-focus text-black'
           }`}
           onClick={onToggleFollowHeir}
@@ -186,7 +186,7 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
       {onToggleCompact && (
         <button
           type="button"
-          className="brutal-btn-sm shrink-0 bg-white bg-dark-focus text-black px-1.5 py-0 text-[9px] font-bold"
+          className="brutal-btn-sm shrink-0 bg-white bg-dark-focus text-black px-1.5 py-0 text-[10px] font-bold"
           onClick={onToggleCompact}
           data-testid="btn-inspector-expand"
           title="Expand full Organism Inspector"

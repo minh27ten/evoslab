@@ -165,7 +165,7 @@ export const EcologyStatsSection = memo(function EcologyStatsSection({
               {formatPct(evolution.meanHealth, 0)}% · {evolution.gravidCount} · {evolution.activeParasiteCount} · {stats.activeFireCells}
             </span>
           </div>
-          <div className="space-y-1 pt-0.5 text-[9px]" data-testid="energy-pyramid-bars">
+          <div className="space-y-1 pt-0.5 text-[10px]" data-testid="energy-pyramid-bars">
             <div className="grid grid-cols-5 gap-1 text-center">
               {computeEnergyPyramidBars(evolution).map((tier) => (
                 <div key={tier.tag} className="border border-black bg-[#FFF6B3] p-0.5">
