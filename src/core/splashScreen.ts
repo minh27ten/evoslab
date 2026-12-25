@@ -15,12 +15,12 @@ export interface SplashSchedule {
 }
 
 export const SPLASH_TIMING: Readonly<SplashTimingConfig> = Object.freeze({
-  readyAtMs: 1020,
-  minVisibleMs: 1250,
-  fadeOutMs: 280,
-  reducedReadyAtMs: 80,
-  reducedMinVisibleMs: 160,
-  reducedFadeOutMs: 80,
+  readyAtMs: 20,
+  minVisibleMs: 50,
+  fadeOutMs: 80,
+  reducedReadyAtMs: 0,
+  reducedMinVisibleMs: 20,
+  reducedFadeOutMs: 30,
 });
 
 export function computeSplashSchedule(

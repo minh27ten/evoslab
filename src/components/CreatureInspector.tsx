@@ -41,6 +41,7 @@ export interface CreatureInspectorProps {
   followSelected: boolean;
   compact?: boolean;
   followHeir?: boolean;
+  labMode?: boolean;
   tourLabel?: string | null;
   tourShortTag?: string | null;
   tourDwellPct?: number;
@@ -51,6 +52,7 @@ export interface CreatureInspectorProps {
   onToggleFollow: () => void;
   onToggleCompact?: () => void;
   onToggleFollowHeir?: () => void;
+  onOpenLabMode?: () => void;
   onNextTourShot?: () => void;
   onJumpToCreature?: (id: number) => void;
   onJumpBack?: () => void;
@@ -79,7 +81,7 @@ const LOCOMOTION_LABELS: Record<LocomotionMode, string> = {
   pulse_beat: 'PULSE BEAT',
 };
 
-type InspectorTab = 'both' | 'gen' | 'neat';
+type InspectorTab = 'simple' | 'both' | 'gen' | 'neat';
 
 function renderSpectrumRow(
   leftLabel: string,
@@ -119,6 +121,7 @@ export const CreatureInspector = memo(function CreatureInspector({
   followSelected,
   compact = false,
   followHeir = true,
+  labMode = true,
   tourLabel = null,
   tourShortTag = null,
   tourDwellPct = 0,
@@ -129,13 +132,14 @@ export const CreatureInspector = memo(function CreatureInspector({
   onToggleFollow,
   onToggleCompact,
   onToggleFollowHeir,
+  onOpenLabMode,
   onNextTourShot,
   onJumpToCreature,
   onJumpBack,
   onSelectFittest,
   onClose,
 }: CreatureInspectorProps) {
-  const [activeTab, setActiveTab] = useState<InspectorTab>('both');
+  const [activeTab, setActiveTab] = useState<InspectorTab>(() => (labMode ? 'both' : 'simple'));
 
   const diet = DIET_LABELS[data.dietKind];
   const stage = STAGE_LABELS[data.lifeStage];
@@ -210,11 +214,25 @@ export const CreatureInspector = memo(function CreatureInspector({
     .filter((n) => n.kind === 'motor')
     .sort((a, b) => a.id - b.id);
 
+  const isSimpleView = activeTab === 'simple';
+  const showFullChrome = labMode || !isSimpleView;
+  const friendlyStage =
+    data.lifeStage === 'juvenile'
+      ? 'Young'
+      : data.lifeStage === 'elder'
+        ? 'Elder'
+        : 'Adult';
+  const friendlyLocomotion = LOCOMOTION_LABELS[data.locomotionMode]
+    .toLowerCase()
+    .replace('_', ' ');
+  const friendlyBodyPlan = BODY_PLAN_LABELS[data.bodyPlan].toLowerCase();
+  const friendlySummary = `${diet.label} (${friendlyBodyPlan} body) moving by ${friendlyLocomotion}. Currently ${liveAction.detail.toLowerCase()}.`;
+
   return (
     <aside
       aria-label="Organism Inspector"
       onMouseDown={onBringToFront}
-      className={`absolute left-3 top-3 w-[392px] ${
+      className={`absolute left-3 top-3 ${isSimpleView ? 'w-[330px]' : 'w-[392px]'} ${
         bothDrawersOpen
           ? 'max-w-[min(392px,calc(50%-18px))] xl:max-w-[calc(100%-24px)]'
           : 'max-w-[calc(100%-24px)]'
@@ -272,7 +290,7 @@ export const CreatureInspector = memo(function CreatureInspector({
             <Crosshair className="w-3 h-3" aria-hidden="true" />
             <span>{followSelected ? 'Following' : 'Follow'}</span>
           </button>
-          {onToggleFollowHeir && (
+          {showFullChrome && onToggleFollowHeir && (
             <button
               type="button"
               className={`brutal-btn-sm px-1.5 py-0.5 text-[10px] font-bold ${
@@ -311,7 +329,8 @@ export const CreatureInspector = memo(function CreatureInspector({
         </div>
       </div>
 
-      {/* Compact Live Vitals & Action Ribbon */}
+      {/* Compact Live Vitals & Action Ribbon (full view only) */}
+      {showFullChrome && (
       <div className="bg-white border-b-[3px] border-black px-2.5 py-1.5 space-y-1.5 text-[10px] font-bold tabular-nums shrink-0">
         <div className="flex items-center justify-between gap-1.5">
           <div className="flex items-center gap-1 min-w-0">
@@ -453,14 +472,17 @@ export const CreatureInspector = memo(function CreatureInspector({
           </div>
         </div>
       </div>
+      )}
 
-      {/* 3-Tab Focus Bar */}
-      <div className="grid grid-cols-3 gap-1.5 bg-[#FFF6B3] border-b-[3px] border-black p-1.5 shrink-0">
+      {/* Focus Tab Bar (shown in Lab Mode or after opening DNA & Brain) */}
+      {showFullChrome && (
+      <div className="grid grid-cols-4 gap-1 bg-[#FFF6B3] border-b-[3px] border-black p-1.5 shrink-0">
         {(
           [
-            { id: 'both', label: 'BOTH · GEN + NEAT', testId: 'inspector-tab-both' },
-            { id: 'gen', label: 'GEN · DNA LAB', testId: 'inspector-tab-gen' },
-            { id: 'neat', label: 'NEAT · BRAIN LAB', testId: 'inspector-tab-neat' },
+            { id: 'simple', label: 'OVERVIEW', testId: 'inspector-tab-simple' },
+            { id: 'both', label: 'BOTH', testId: 'inspector-tab-both' },
+            { id: 'gen', label: 'GEN LAB', testId: 'inspector-tab-gen' },
+            { id: 'neat', label: 'BRAIN', testId: 'inspector-tab-neat' },
           ] as const
         ).map((tab) => {
           const selected = activeTab === tab.id;
@@ -480,6 +502,7 @@ export const CreatureInspector = memo(function CreatureInspector({
           );
         })}
       </div>
+      )}
 
       {/* Scrollable Core Body */}
       <div className="p-2.5 bg-[#FFF6B3] space-y-2.5 flex-1 min-h-0 overflow-y-auto">
@@ -494,6 +517,99 @@ export const CreatureInspector = memo(function CreatureInspector({
               Pick Fittest
             </button>
           </div>
+        )}
+
+        {/* PLAIN-LANGUAGE OVERVIEW (Watch Mode default) */}
+        {isSimpleView && (
+          <section
+            data-testid="inspector-simple-overview"
+            className="border-[3px] border-black bg-white brutal-shadow-sm p-3 space-y-2.5 text-[11px]"
+          >
+            <div className="flex flex-wrap items-center gap-1.5 font-bold">
+              <span
+                className="border-2 border-black px-1.5 py-0.5 text-[10px] uppercase"
+                style={{ background: diet.bg }}
+              >
+                {diet.label}
+              </span>
+              <span
+                className="border-2 border-black px-1.5 py-0.5 text-[10px]"
+                style={{ background: stage.bg }}
+                data-testid="inspector-life-stage"
+              >
+                {friendlyStage}
+              </span>
+              <span className="border border-black bg-[#FFF6B3] px-1.5 py-0.5 text-[10px]">
+                Gen {data.genome.generation}
+              </span>
+            </div>
+
+            <div className="border-2 border-black bg-[#FFF6B3] p-2 space-y-1">
+              <div className="text-[10px] font-bold uppercase tracking-wide">
+                What it is doing
+              </div>
+              <div className="flex items-center gap-1.5 font-bold">
+                <span
+                  className="border border-black px-1.5 py-0 text-[10px] uppercase shrink-0"
+                  style={{ background: liveAction.bg, color: liveAction.textColor }}
+                >
+                  {liveAction.tag}
+                </span>
+                <span className="truncate">{liveAction.detail}</span>
+              </div>
+              <p className="text-[11px] font-normal leading-snug pt-0.5">
+                {friendlySummary}
+              </p>
+            </div>
+
+            <div className="space-y-1.5 font-bold tabular-nums text-[10px]">
+              <div className="space-y-0.5">
+                <div className="flex items-center justify-between">
+                  <span>Energy</span>
+                  <span>{formatFixed(energyPct, 0)}%</span>
+                </div>
+                <div className="h-2.5 border-2 border-black bg-[#FFF6B3]">
+                  <div
+                    className={`h-full ${data.starving ? 'bg-[#FF2E93]' : 'bg-[#34d399]'}`}
+                    style={{ width: `${energyPct}%` }}
+                  />
+                </div>
+              </div>
+              <div className="space-y-0.5">
+                <div className="flex items-center justify-between">
+                  <span>Health</span>
+                  <span>{formatFixed(healthPct, 0)}%</span>
+                </div>
+                <div className="h-2.5 border-2 border-black bg-[#FFF6B3]">
+                  <div
+                    className={`h-full ${healthPct < 35 ? 'bg-[#FF2E93]' : healthPct < 65 ? 'bg-[#FFE600]' : 'bg-[#34d399]'}`}
+                    style={{ width: `${healthPct}%` }}
+                  />
+                </div>
+              </div>
+              <div className="space-y-0.5">
+                <div className="flex items-center justify-between">
+                  <span>Age</span>
+                  <span>{formatFixed(agePct, 0)}%</span>
+                </div>
+                <div className="h-2.5 border-2 border-black bg-[#FFF6B3]">
+                  <div className="h-full bg-[#FFE600]" style={{ width: `${agePct}%` }} />
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('both');
+                onOpenLabMode?.();
+              }}
+              data-testid="btn-inspector-open-lab"
+              className="w-full brutal-btn-sm bg-[#FFE600] bg-dark-focus text-black px-2.5 py-1.5 text-[11px] font-bold text-center"
+            >
+              Open DNA &amp; Brain (Lab)
+            </button>
+          </section>
         )}
 
         {/* CORE 1: GEN -> PHENOTYPE */}

@@ -7,10 +7,33 @@ import {
 import type { ViewportController } from '../renderer/ViewportController.ts';
 import type { LayerVisibility, VisualPreset } from '../renderer/types.ts';
 
+type VendorFullscreenDocument = Document & {
+  webkitFullscreenElement?: Element | null;
+  mozFullScreenElement?: Element | null;
+  msFullscreenElement?: Element | null;
+  webkitFullscreenEnabled?: boolean;
+  mozFullScreenEnabled?: boolean;
+  msFullscreenEnabled?: boolean;
+  webkitExitFullscreen?: () => Promise<void> | void;
+  mozCancelFullScreen?: () => Promise<void> | void;
+  msExitFullscreen?: () => Promise<void> | void;
+};
+
+type VendorFullscreenElement = HTMLElement & {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+  mozRequestFullScreen?: () => Promise<void> | void;
+  msRequestFullscreen?: () => Promise<void> | void;
+};
+
 function hasDomFullscreenElement(): boolean {
   if (typeof document === 'undefined') return false;
-  const doc = document as Document & { webkitFullscreenElement?: Element | null };
-  return Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
+  const doc = document as VendorFullscreenDocument;
+  return Boolean(
+    doc.fullscreenElement ||
+      doc.webkitFullscreenElement ||
+      doc.mozFullScreenElement ||
+      doc.msFullscreenElement,
+  );
 }
 
 export function detectFullscreenActive(): boolean {
@@ -98,13 +121,8 @@ export function useFullscreenAndHotkeys({
   const syncResizeRafRef = useRef<number | null>(null);
 
   const handleToggleFullscreen = useCallback(async () => {
-    const doc = document as Document & {
-      webkitFullscreenElement?: Element | null;
-      webkitExitFullscreen?: () => Promise<void> | void;
-    };
-    const rootEl = document.documentElement as HTMLElement & {
-      webkitRequestFullscreen?: () => Promise<void> | void;
-    };
+    const doc = document as VendorFullscreenDocument;
+    const rootEl = document.documentElement as VendorFullscreenElement;
     const action = resolveFullscreenToggleAction(
       hasDomFullscreenElement(),
       detectFullscreenActive(),
@@ -112,21 +130,43 @@ export function useFullscreenAndHotkeys({
     try {
       if (action === 'exit-dom') {
         if (doc.exitFullscreen) {
-          await doc.exitFullscreen();
+          await Promise.resolve(doc.exitFullscreen());
         } else if (doc.webkitExitFullscreen) {
-          await doc.webkitExitFullscreen();
+          await Promise.resolve(doc.webkitExitFullscreen());
+        } else if (doc.mozCancelFullScreen) {
+          await Promise.resolve(doc.mozCancelFullScreen());
+        } else if (doc.msExitFullscreen) {
+          await Promise.resolve(doc.msExitFullscreen());
         }
+        setIsFullscreen(detectFullscreenActive());
       } else if (action === 'browser-native-hint') {
         showToast('Browser fullscreen active — press F11 to exit.');
         return;
+      } else if (
+        doc.fullscreenEnabled === false &&
+        doc.webkitFullscreenEnabled !== true &&
+        doc.mozFullScreenEnabled !== true &&
+        doc.msFullscreenEnabled !== true
+      ) {
+        showToast('Fullscreen is unavailable or blocked in this frame - press F11.');
+        return;
       } else if (rootEl.requestFullscreen) {
-        await rootEl.requestFullscreen();
+        await Promise.resolve(rootEl.requestFullscreen());
+        setIsFullscreen(detectFullscreenActive());
       } else if (rootEl.webkitRequestFullscreen) {
-        await rootEl.webkitRequestFullscreen();
+        await Promise.resolve(rootEl.webkitRequestFullscreen());
+        setIsFullscreen(detectFullscreenActive());
+      } else if (rootEl.mozRequestFullScreen) {
+        await Promise.resolve(rootEl.mozRequestFullScreen());
+        setIsFullscreen(detectFullscreenActive());
+      } else if (rootEl.msRequestFullscreen) {
+        await Promise.resolve(rootEl.msRequestFullscreen());
+        setIsFullscreen(detectFullscreenActive());
       } else {
         showToast('Fullscreen API unavailable in this browser — press F11.');
       }
     } catch {
+      setIsFullscreen(detectFullscreenActive());
       showToast('Fullscreen request blocked — press F11.');
     }
   }, [showToast]);
@@ -158,6 +198,8 @@ export function useFullscreenAndHotkeys({
         : null;
     document.addEventListener('fullscreenchange', syncFullscreenLayout);
     document.addEventListener('webkitfullscreenchange', syncFullscreenLayout);
+    document.addEventListener('mozfullscreenchange', syncFullscreenLayout);
+    document.addEventListener('MSFullscreenChange', syncFullscreenLayout);
     window.addEventListener('resize', syncFullscreenLayout);
     mql?.addEventListener?.('change', syncFullscreenLayout);
     return () => {
@@ -167,6 +209,8 @@ export function useFullscreenAndHotkeys({
       }
       document.removeEventListener('fullscreenchange', syncFullscreenLayout);
       document.removeEventListener('webkitfullscreenchange', syncFullscreenLayout);
+      document.removeEventListener('mozfullscreenchange', syncFullscreenLayout);
+      document.removeEventListener('MSFullscreenChange', syncFullscreenLayout);
       window.removeEventListener('resize', syncFullscreenLayout);
       mql?.removeEventListener?.('change', syncFullscreenLayout);
     };

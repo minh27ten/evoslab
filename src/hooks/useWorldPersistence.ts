@@ -35,6 +35,8 @@ export interface UseWorldPersistenceArgs {
   initialMapScaleTier: MapScaleTier;
   visualPreset: VisualPreset;
   mapScaleTier: MapScaleTier | null;
+  labMode: boolean;
+  onboardingDismissed: boolean;
   sidebarOpen: boolean;
   minimapOpen: boolean;
   followHeir: boolean;
@@ -66,6 +68,8 @@ export function useWorldPersistence({
   initialMapScaleTier,
   visualPreset,
   mapScaleTier,
+  labMode,
+  onboardingDismissed,
   sidebarOpen,
   minimapOpen,
   followHeir,
@@ -131,7 +135,7 @@ export function useWorldPersistence({
   useEffect(() => {
     const mergedTier = mergePrefsPreservingTier(lastValidTierRef.current, mapScaleTier);
     lastValidTierRef.current = mergedTier;
-    const nonBrushSig = `${visualPreset}|${mergedTier ?? 'null'}|${sidebarOpen ? 1 : 0}|${minimapOpen ? 1 : 0}|${followHeir ? 1 : 0}|${dispatchEnabled ? 1 : 0}|${slowMo ? 1 : 0}|${audioSettings.muted ? 1 : 0}|${layers.terrain ? 1 : 0}${layers.nutrients ? 1 : 0}${layers.pheromones ? 1 : 0}${layers.hazard ? 1 : 0}${layers.temperature ? 1 : 0}${layers.contours ? 1 : 0}${layers.grid ? 1 : 0}${layers.creatures ? 1 : 0}${layers.sensorRays ? 1 : 0}${layers.objects ? 1 : 0}${layers.signals ? 1 : 0}${layers.particles ? 1 : 0}`;
+    const nonBrushSig = `${visualPreset}|${mergedTier ?? 'null'}|${labMode ? 1 : 0}|${onboardingDismissed ? 1 : 0}|${sidebarOpen ? 1 : 0}|${minimapOpen ? 1 : 0}|${followHeir ? 1 : 0}|${dispatchEnabled ? 1 : 0}|${slowMo ? 1 : 0}|${audioSettings.muted ? 1 : 0}|${layers.terrain ? 1 : 0}${layers.nutrients ? 1 : 0}${layers.pheromones ? 1 : 0}${layers.hazard ? 1 : 0}${layers.temperature ? 1 : 0}${layers.contours ? 1 : 0}${layers.grid ? 1 : 0}${layers.creatures ? 1 : 0}${layers.sensorRays ? 1 : 0}${layers.objects ? 1 : 0}${layers.signals ? 1 : 0}${layers.particles ? 1 : 0}`;
     if (!prefsMountedRef.current) {
       prefsMountedRef.current = true;
       prevNonBrushPrefsRef.current = nonBrushSig;
@@ -141,6 +145,8 @@ export function useWorldPersistence({
     const payload = {
       visualPreset,
       mapScaleTier: mergedTier ?? undefined,
+      labMode,
+      onboardingDismissed,
       sidebarOpen,
       minimapOpen,
       followHeir,
@@ -177,6 +183,8 @@ export function useWorldPersistence({
   }, [
     visualPreset,
     mapScaleTier,
+    labMode,
+    onboardingDismissed,
     sidebarOpen,
     minimapOpen,
     followHeir,

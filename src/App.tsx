@@ -42,6 +42,7 @@ import { ArenaOverlays } from './components/ArenaOverlays.tsx';
 import { ControlSidebar } from './components/ControlSidebar.tsx';
 import { CreatureInspector } from './components/CreatureInspector.tsx';
 import { MetaEvolutionPanel } from './components/MetaEvolutionPanel.tsx';
+import { OnboardingCard } from './components/OnboardingCard.tsx';
 import { StatusFooter, type StatusFooterPulse } from './components/StatusFooter.tsx';
 import { TopBar } from './components/TopBar.tsx';
 import { WorldMinimap, type WorldMinimapHandle } from './components/WorldMinimap.tsx';
@@ -127,7 +128,9 @@ export function App() {
     ...(initialPrefs?.brush ?? {}),
   };
   const initialVisualPreset: VisualPreset = initialPrefs?.visualPreset ?? 'cinematic';
-  const initialSidebarOpen: boolean = initialPrefs?.sidebarOpen ?? true;
+  const initialLabMode: boolean = initialPrefs?.labMode ?? false;
+  const initialOnboardingDismissed: boolean = initialPrefs?.onboardingDismissed ?? false;
+  const initialSidebarOpen: boolean = initialPrefs?.sidebarOpen ?? initialLabMode;
   const initialMinimapOpen: boolean = initialPrefs?.minimapOpen ?? true;
   const initialFollowHeir: boolean = initialPrefs?.followHeir ?? true;
   const initialDispatchEnabled: boolean = initialPrefs?.dispatchEnabled ?? true;
@@ -193,6 +196,8 @@ export function App() {
   const [activeParticles, setActiveParticles] = useState<number>(0);
   const [layers, setLayers] = useState<LayerVisibility>(initialLayers);
   const [brush, setBrush] = useState<BrushState>(initialBrush);
+  const [labMode, setLabMode] = useState<boolean>(initialLabMode);
+  const [onboardingDismissed, setOnboardingDismissed] = useState<boolean>(initialOnboardingDismissed);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(initialSidebarOpen);
   const [minimapOpen, setMinimapOpen] = useState<boolean>(initialMinimapOpen);
   const [glassMinimapOverride, setGlassMinimapOverride] = useState<boolean | null>(null);
@@ -581,6 +586,8 @@ export function App() {
     initialMapScaleTier,
     visualPreset,
     mapScaleTier,
+    labMode,
+    onboardingDismissed,
     sidebarOpen,
     minimapOpen,
     followHeir,
@@ -990,6 +997,36 @@ export function App() {
     });
   }, [playUiCue]);
 
+  const handleToggleLabMode = useCallback(() => {
+    setLabMode((prev) => {
+      const next = !prev;
+      setSidebarOpen(next);
+      if (!next) {
+        meta.closeMetaPanel(false);
+      }
+      playUiCue(next ? 'toggle_on' : 'toggle_off');
+      showToast(next ? 'Lab Mode enabled.' : 'Returned to Watch Mode.');
+      return next;
+    });
+  }, [meta, playUiCue, showToast]);
+
+  const handleEnterLabMode = useCallback(() => {
+    setLabMode(true);
+    setSidebarOpen(true);
+    playUiCue('toggle_on');
+  }, [playUiCue]);
+
+  const handleDismissOnboarding = useCallback(() => {
+    setOnboardingDismissed(true);
+    playUiCue('deselect');
+  }, [playUiCue]);
+
+  const handleReplayOnboarding = useCallback(() => {
+    closeAboutModal(false);
+    setOnboardingDismissed(false);
+    playUiCue('toggle_on');
+  }, [closeAboutModal, playUiCue]);
+
   const handleCloseInspector = useCallback(() => {
     selectCreatureById(null);
     playUiCue('deselect');
@@ -1116,6 +1153,7 @@ export function App() {
           sidebarOpen={sidebarOpen}
           metaOpen={meta.metaOpen}
           aboutOpen={aboutOpen}
+          labMode={labMode}
           metaButtonRef={metaToggleBtnRef}
           aboutButtonRef={aboutButtonRef}
           onTogglePause={handleTogglePause}
@@ -1137,6 +1175,7 @@ export function App() {
           onResetView={handleResetView}
           onToggleSidebar={handleToggleSidebar}
           onToggleAbout={handleToggleAbout}
+          onToggleLabMode={handleToggleLabMode}
         />
       )}
 
@@ -1244,6 +1283,7 @@ export function App() {
                 followSelected={followSelected}
                 compact={inspectorCompact}
                 followHeir={followHeir}
+                labMode={labMode}
                 tourLabel={observer.tourActive ? observer.tourLabel : null}
                 tourShortTag={observer.tourActive ? observer.tourShortTag : null}
                 tourDwellPct={tourDwellPct}
@@ -1254,11 +1294,21 @@ export function App() {
                 onToggleFollow={handleToggleFollow}
                 onToggleCompact={handleToggleInspectorCompact}
                 onToggleFollowHeir={handleToggleFollowHeir}
+                onOpenLabMode={handleEnterLabMode}
                 onNextTourShot={observer.handleNextTourShot}
                 onJumpToCreature={handleJumpToRelatedCreature}
                 onJumpBack={handleJumpBackInspected}
                 onSelectFittest={handleInspectElite}
                 onClose={handleCloseInspector}
+              />
+            )}
+
+            {!observer.glassMode && !onboardingDismissed && (
+              <OnboardingCard
+                onToggleTour={observer.handleToggleTour}
+                onInspectCreature={handleInspectElite}
+                onEnterLabMode={handleEnterLabMode}
+                onDismiss={handleDismissOnboarding}
               />
             )}
 
@@ -1323,7 +1373,7 @@ export function App() {
         )}
       </main>
 
-      {!observer.glassMode && (
+      {!observer.glassMode && labMode && (
         <StatusFooter
           probe={pointer.probe}
           pulse={statusFooterPulse}
@@ -1337,6 +1387,7 @@ export function App() {
       {aboutOpen && (
         <AboutModal
           appVersion={APP_VERSION}
+          onReplayGuide={handleReplayOnboarding}
           onClose={handleCloseAbout}
         />
       )}

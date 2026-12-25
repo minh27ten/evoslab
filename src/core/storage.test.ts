@@ -129,6 +129,8 @@ test('active workspace prefs sanitize minimapOpen and passive-observation boolea
       saveWorkspacePrefs({
         visualPreset: 'scientific',
         mapScaleTier: 3,
+        labMode: true,
+        onboardingDismissed: true,
         sidebarOpen: true,
         minimapOpen: false,
         followHeir: false,
@@ -147,6 +149,8 @@ test('active workspace prefs sanitize minimapOpen and passive-observation boolea
     const roundTrip = loadWorkspacePrefs();
     assert.equal(roundTrip?.visualPreset, 'scientific');
     assert.equal(roundTrip?.mapScaleTier, 3);
+    assert.equal(roundTrip?.labMode, true);
+    assert.equal(roundTrip?.onboardingDismissed, true);
     assert.equal(roundTrip?.minimapOpen, false);
     assert.equal(roundTrip?.followHeir, false);
     assert.equal(roundTrip?.dispatchEnabled, true);
@@ -163,6 +167,8 @@ test('active workspace prefs sanitize minimapOpen and passive-observation boolea
       WORKSPACE_PREFS_STORAGE_KEY,
       JSON.stringify({
         visualPreset: 'scientific',
+        labMode: 'nope',
+        onboardingDismissed: 1,
         minimapOpen: 'invalid-bool',
         followHeir: 'yes',
         dispatchEnabled: 123,
@@ -177,6 +183,8 @@ test('active workspace prefs sanitize minimapOpen and passive-observation boolea
     );
     const sanitized = loadWorkspacePrefs();
     assert.equal(sanitized?.visualPreset, 'scientific');
+    assert.equal(sanitized?.labMode, undefined);
+    assert.equal(sanitized?.onboardingDismissed, undefined);
     assert.equal(sanitized?.minimapOpen, undefined);
     assert.equal(sanitized?.followHeir, undefined);
     assert.equal(sanitized?.dispatchEnabled, undefined);

@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EvoSlab v0.15.5 — Offline Artificial Life &amp; Evolution Simulator</title>
+    <title>EvoSlab v0.16 - Offline Artificial Life &amp; Evolution Simulator</title>
     <meta
       name="description"
-      content="EvoSlab v0.15.5 by minh27ten — 100% client-side offline artificial life, multi-biome Lenia flora, primordial-to-20 body plan radiation, 32x16x16x8 NEAT evolution, symbiosis, procedural Web Audio soundscape, and MAP-Elites sandbox."
+      content="EvoSlab v0.16 by minh27ten - Watch plants grow and creatures evolve in a closed offline browser ecosystem, with optional Lab tools for genetics, brains, and custom rules."
     />
-    <meta property="og:title" content="EvoSlab v0.15.5 — Offline Artificial Life &amp; Evolution Simulator" />
+    <meta property="og:title" content="EvoSlab v0.16 - Offline Artificial Life &amp; Evolution Simulator" />
     <meta
       property="og:description"
-      content="100% client-side offline artificial life, continuous Lenia nutrient fields, multi-segment organisms, and deterministic MAP-Elites sandbox."
+      content="An offline artificial life terrarium that runs straight in your browser. Watch ecosystems unfold in Watch mode, or open Lab mode to inspect genomes, brains, and world rules."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -36,7 +36,7 @@
           linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 1px, transparent 1px);
         background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
         opacity: 1;
-        transition: opacity 280ms ease-out;
+        transition: opacity 80ms ease-out;
         cursor: pointer;
         user-select: none;
         font-family: 'Space Mono', 'Cascadia Mono', Consolas, monospace;
@@ -55,7 +55,7 @@
         background: #FFFFFF;
         border: 4px solid #000000;
         box-shadow: 6px 6px 0 0 #000000;
-        animation: boot-splash-card-in 180ms ease-out forwards;
+        animation: boot-splash-card-in 50ms ease-out forwards;
       }
       .boot-splash-bar {
         display: flex;
@@ -127,7 +127,7 @@
         background: #FF2E93;
         transform-origin: left center;
         transform: scaleX(0);
-        animation: boot-splash-progress 1180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        animation: boot-splash-progress 60ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
       }
       .boot-splash-footer {
         margin-top: 12px;
@@ -153,7 +153,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         #app-boot-splash {
-          transition-duration: 80ms;
+          transition-duration: 30ms;
         }
         .boot-splash-card {
           animation: none;
@@ -178,7 +178,7 @@
             </svg>
             <span>MINH27TEN // BOOT</span>
           </span>
-          <span id="boot-splash-meta" class="boot-splash-meta">v0.15.5 FREE</span>
+          <span id="boot-splash-meta" class="boot-splash-meta">v0.16 FREE</span>
         </div>
         <div class="boot-splash-body">
           <div class="boot-splash-title-row">

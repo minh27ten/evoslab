@@ -8,6 +8,8 @@ import { META_ARCHIVE_STORAGE_KEY, WORKSPACE_PREFS_STORAGE_KEY } from './appMeta
 export interface WorkspacePrefs {
   visualPreset?: VisualPreset;
   mapScaleTier?: MapScaleTier;
+  labMode?: boolean;
+  onboardingDismissed?: boolean;
   sidebarOpen?: boolean;
   minimapOpen?: boolean;
   followHeir?: boolean;
@@ -59,6 +61,12 @@ export function loadWorkspacePrefs(): WorkspacePrefs | null {
       (obj.mapScaleTier === 1 || obj.mapScaleTier === 2 || obj.mapScaleTier === 3 || obj.mapScaleTier === 4)
     ) {
       prefs.mapScaleTier = obj.mapScaleTier;
+    }
+    if (typeof obj.labMode === 'boolean') {
+      prefs.labMode = obj.labMode;
+    }
+    if (typeof obj.onboardingDismissed === 'boolean') {
+      prefs.onboardingDismissed = obj.onboardingDismissed;
     }
     if (typeof obj.sidebarOpen === 'boolean') {
       prefs.sidebarOpen = obj.sidebarOpen;

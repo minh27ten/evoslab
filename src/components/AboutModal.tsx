@@ -1,45 +1,54 @@
-import { memo, useEffect, useRef } from 'react';
-import { X } from 'lucide-react';
+import { memo, useEffect, useRef, useState } from 'react';
+import { ChevronDown, ChevronRight, RotateCcw, X } from 'lucide-react';
 
 export interface AboutModalProps {
   appVersion: string;
+  onReplayGuide?: () => void;
   onClose: () => void;
 }
 
-const SHORTCUTS: ReadonlyArray<{ keys: string; action: string }> = [
+const PRIMARY_SHORTCUTS: ReadonlyArray<{ keys: string; action: string }> = [
   { keys: 'Space', action: 'Play / Pause simulation' },
+  { keys: 'Click', action: 'Inspect any creature' },
+  { keys: 'Scroll / Right-Drag', action: 'Zoom and pan across the world' },
+  { keys: 'A', action: 'Toggle Auto-Tour camera' },
+  { keys: 'Z', action: 'Toggle fullscreen Glass view' },
+];
+
+const LAB_SHORTCUTS: ReadonlyArray<{ keys: string; action: string }> = [
   { keys: '.', action: 'Advance 1 simulation tick' },
   { keys: 'R', action: 'Reset current world' },
   { keys: '0', action: 'Reset camera pan & zoom' },
-  { keys: 'F11 / F', action: 'Toggle Fullscreen mode (Esc to exit)' },
-  { keys: 'Z', action: 'Toggle Terrarium Glass mode' },
-  { keys: 'A', action: 'Toggle Auto-Tour nature camera' },
+  { keys: 'F11 / F', action: 'Toggle browser fullscreen' },
   { keys: 'N', action: 'Skip to next Auto-Tour shot' },
-  { keys: 'U', action: 'Mute / Unmute terrarium soundscape' },
-  { keys: 'S', action: 'Toggle 0.5x slow-motion pacing' },
-  { keys: '[ / ]', action: 'Step simulation speed down / up' },
+  { keys: 'U', action: 'Mute / Unmute sound' },
+  { keys: 'S', action: 'Toggle 0.5x slow motion' },
+  { keys: '[ / ]', action: 'Step speed down / up' },
   { keys: 'M', action: 'Toggle world minimap' },
   { keys: '+ / -', action: 'Zoom camera in / out' },
-  { keys: 'Arrow Keys', action: 'Pan camera across arena' },
-  { keys: '1 - 9', action: 'Toggle chemical & organism layers' },
-  { keys: 'T', action: 'Toggle terrain biome substrate map' },
-  { keys: 'K', action: 'Toggle thermal heatmap overlay' },
-  { keys: 'H', action: 'Toggle particle effects layer' },
+  { keys: 'Arrow Keys', action: 'Pan camera' },
+  { keys: '1 - 9', action: 'Toggle field & organism layers' },
+  { keys: 'T', action: 'Toggle terrain map' },
+  { keys: 'K', action: 'Toggle thermal heatmap' },
+  { keys: 'H', action: 'Toggle particle effects' },
   { keys: 'V', action: 'Cycle Cinematic / Scientific / Turbo' },
-  { keys: '?', action: 'Toggle About & Shortcuts dialog' },
+  { keys: '?', action: 'Toggle this guide' },
   { keys: 'Esc', action: 'Close modal, glass, or inspector' },
-  { keys: 'Double-Click', action: 'Zoom & follow organism in compact pill' },
-  { keys: 'Shift + Click', action: 'Inspect organism with any brush' },
+  { keys: 'Double-Click', action: 'Zoom & follow in compact pill' },
+  { keys: 'Shift + Click', action: 'Inspect creature with any brush' },
   { keys: 'Left Drag', action: 'Probe cell, paint fields, or spawn' },
-  { keys: 'Right / Alt Drag', action: 'Pan borderless toroidal viewport' },
-  { keys: 'Scroll Wheel', action: 'Zoom Overview / Medium / Micro LOD' },
 ];
 
-export const AboutModal = memo(function AboutModal({ appVersion, onClose }: AboutModalProps) {
+export const AboutModal = memo(function AboutModal({
+  appVersion,
+  onReplayGuide,
+  onClose,
+}: AboutModalProps) {
   const modalRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const [showAllShortcuts, setShowAllShortcuts] = useState(false);
 
   useEffect(() => {
     closeButtonRef.current?.focus();
@@ -100,15 +109,15 @@ export const AboutModal = memo(function AboutModal({ appVersion, onClose }: Abou
         aria-labelledby="about-modal-title"
         data-testid="about-modal"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[90vh] overflow-hidden bg-white border-4 border-black brutal-shadow-lg text-black flex flex-col"
+        className="w-full max-w-xl max-h-[90vh] overflow-hidden bg-white border-4 border-black brutal-shadow-lg text-black flex flex-col"
       >
         <div className="bg-[#FFE600] border-b-4 border-black px-4 py-2.5 flex items-center justify-between gap-3 shrink-0">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id="about-modal-title" className="text-sm font-bold tracking-tight uppercase">
-              EVOSLAB v{appVersion} — ABOUT &amp; SHORTCUTS
+              EVOSLAB v{appVersion} - GUIDE &amp; SHORTCUTS
             </h2>
             <span className="border-2 border-black bg-black text-[#FFE600] px-1.5 py-0.5 text-[10px] font-bold">
-              100% FREE · OFFLINE
+              FREE · OFFLINE
             </span>
           </div>
           <button
@@ -116,7 +125,7 @@ export const AboutModal = memo(function AboutModal({ appVersion, onClose }: Abou
             type="button"
             onClick={onClose}
             data-testid="btn-close-about"
-            aria-label="Close About dialog"
+            aria-label="Close guide dialog"
             className="brutal-btn-sm bg-white bg-dark-focus text-black px-2 py-1 text-[11px] font-bold inline-flex items-center gap-1"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -126,42 +135,41 @@ export const AboutModal = memo(function AboutModal({ appVersion, onClose }: Abou
 
         <div
           tabIndex={0}
-          aria-label="About and shortcuts content"
+          aria-label="Guide and shortcuts content"
           className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 text-xs leading-relaxed"
         >
-          <section className="border-2 border-black bg-[#FFF6B3] p-3 space-y-1.5">
-            <div className="text-[11px] font-bold uppercase tracking-wide">
-              Artificial Life &amp; Neural-Body Sandbox
-            </div>
-            <p className="text-[11px] text-black">
-              EvoSlab simulates scalable 16:10 borderless toroidal worlds from 1x (640x400) up to
-              4x (2560x1600, default 3x 1920x1200) across reaction-diffusion multi-biome flora,
-              co-evolving plant defense &amp; seed zoochory, soil-first carcass mineralization, slow
-              biome succession, upwind flow advection, circadian day/night cycles, Q10 thermal
-              physiology, cellular ash wildfires &amp; thermal heatmap (K), signed trail/alarm pheromone,
-              hazard, and decomposing carcass fields. Closed-loop 32×16×16×8 NEAT food webs radiate
-              from minimal primordial ancestors under metabolic neural &amp; immune upkeep, the 10%
-              trophic energy pyramid, structural HP/injury combat, active courtship &amp; gestation,
-              anabolic juvenile growth, evolvable r/K clutch sizes, predator aposematic aversion &amp;
-              mimicry, generalized oasis/refuge spatial memory, strain-specific SIR pathogen waves,
-              cleaner, mixotrophic &amp; parasitic symbiosis, Ecology of Fear cascades,
-              20 evolved body plans, 12 locomotion modes, 14 coat patterns, 20 functional segments,
-              and zero natural animal respawn—paired with passive observation tools (dual-core Gen +
-              NEAT Inspector with clickable relationship jumps, pure-edge Glass mode with idle minimap
-              tuck &amp; 0.5x dock, documentary Auto-Tour camera with instant skip (N), 0.5x slow-motion
-              (S), [/] speed stepping, lineage heir continuity, wildfire minimap radar, clickable
-              StatusFooter portals, live ecological dispatches, and an offline procedural Web Audio
-              soundscape with biome/circadian/fire ambient bed, stereo bio events, crisp lab UI
-              foley, master soft limiter, tab-switch auto-pause, and [07] SOUND &amp; MIXER).
+          <section className="border-2 border-black bg-[#FFF6B3] p-3 space-y-2">
+            <p className="text-[12px] text-black">
+              EvoSlab is an offline artificial life terrarium running right inside your browser.
+              Plants grow on their own, creatures graze and hunt without rescue spawns, and
+              lineages gradually adapt over time.
             </p>
+            <p className="text-[11px] text-black">
+              Start in <strong>Watch Mode</strong> to observe calmly, or click{' '}
+              <strong>LAB MODE</strong> in the top bar whenever you want brushes, DNA/brain
+              views, world snapshots, and rule experiments.
+            </p>
+            {onReplayGuide && (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={onReplayGuide}
+                  data-testid="btn-replay-onboarding"
+                  className="brutal-btn-sm bg-[#FFE600] bg-dark-focus text-black px-2.5 py-1 text-[11px] font-bold inline-flex items-center gap-1"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Replay 3-Step Guide</span>
+                </button>
+              </div>
+            )}
           </section>
 
           <section className="space-y-2">
             <div className="inline-block bg-[#FFE600] border-2 border-black px-2 py-0.5 text-[11px] font-bold">
-              KEYBOARD &amp; POINTER SHORTCUTS
+              5 ESSENTIAL CONTROLS
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              {SHORTCUTS.map((item) => (
+            <div className="space-y-1.5">
+              {PRIMARY_SHORTCUTS.map((item) => (
                 <div
                   key={item.keys}
                   className="border-2 border-black bg-[#FFF6B3] px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]"
@@ -169,18 +177,52 @@ export const AboutModal = memo(function AboutModal({ appVersion, onClose }: Abou
                   <kbd className="border-2 border-black bg-[#FFE600] px-1.5 py-0.5 font-bold text-[10px] shrink-0">
                     {item.keys}
                   </kbd>
-                  <span className="text-right font-normal">{item.action}</span>
+                  <span className="text-right">{item.action}</span>
                 </div>
               ))}
+            </div>
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setShowAllShortcuts((v) => !v)}
+                aria-expanded={showAllShortcuts}
+                data-testid="btn-toggle-all-shortcuts"
+                className="w-full brutal-btn-sm bg-white bg-dark-focus text-black px-2.5 py-1.5 text-[11px] font-bold flex items-center justify-between"
+              >
+                <span>All 26 Lab Shortcuts</span>
+                {showAllShortcuts ? (
+                  <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                ) : (
+                  <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+              </button>
+              {showAllShortcuts && (
+                <div
+                  data-testid="all-shortcuts-panel"
+                  className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5"
+                >
+                  {LAB_SHORTCUTS.map((item) => (
+                    <div
+                      key={item.keys}
+                      className="border-2 border-black bg-[#FFF6B3] px-2 py-1 flex items-center justify-between gap-2 text-[10px]"
+                    >
+                      <kbd className="border border-black bg-[#FFE600] px-1 py-0.5 font-bold text-[10px] shrink-0">
+                        {item.keys}
+                      </kbd>
+                      <span className="text-right">{item.action}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
 
           <section className="border-2 border-black bg-white p-3 space-y-2 text-[11px]">
-            <div className="font-bold uppercase">Zero Telemetry &amp; Community Links</div>
+            <div className="font-bold uppercase">Local-Only &amp; Links</div>
             <p className="text-black">
-              EvoSlab makes zero network requests, collects zero telemetry, and runs entirely inside
-              this single offline HTML workbench. Preferences, MAP-Elites archives, and quick-save
-              slots (S1-S3) stay strictly on your device via browser IndexedDB and localStorage.
+              Runs strictly on your device with no network calls or analytics. Saves stay in your
+              browser storage.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <a
@@ -203,7 +245,7 @@ export const AboutModal = memo(function AboutModal({ appVersion, onClose }: Abou
                 href="mailto:minh27ten@gmail.com"
                 className="brutal-btn-sm bg-[#FFF6B3] bg-dark-focus text-[#B8005C] px-2.5 py-1 text-[11px] font-bold underline"
               >
-                Support: minh27ten@gmail.com
+                minh27ten@gmail.com
               </a>
             </div>
           </section>
