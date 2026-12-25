@@ -55,4 +55,4 @@ Reference fixtures for supported import/upload slots live in `samples/` (`README
 
 [![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to)
 
-<!-- slug: evoslab | edition: single | version: v0.15.4 -->
+<!-- slug: evoslab | edition: single | version: v0.15.5 -->

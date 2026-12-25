@@ -4,6 +4,8 @@ import './fonts.ts';
 import './index.css';
 import { App } from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
+import { APP_VERSION } from './core/appMeta.ts';
+import { formatSplashBadge, initBootSplash } from './core/splashScreen.ts';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -12,3 +14,7 @@ createRoot(document.getElementById('root')!).render(
     </ErrorBoundary>
   </StrictMode>,
 );
+
+initBootSplash({
+  badgeText: formatSplashBadge(APP_VERSION),
+});

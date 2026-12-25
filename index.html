@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EvoSlab v0.15.4 — Offline Artificial Life &amp; Evolution Simulator</title>
+    <title>EvoSlab v0.15.5 — Offline Artificial Life &amp; Evolution Simulator</title>
     <meta
       name="description"
-      content="EvoSlab v0.15.4 by minh27ten — 100% client-side offline artificial life, multi-biome Lenia flora, primordial-to-20 body plan radiation, 32x16x16x8 NEAT evolution, symbiosis, procedural Web Audio soundscape, and MAP-Elites sandbox."
+      content="EvoSlab v0.15.5 by minh27ten — 100% client-side offline artificial life, multi-biome Lenia flora, primordial-to-20 body plan radiation, 32x16x16x8 NEAT evolution, symbiosis, procedural Web Audio soundscape, and MAP-Elites sandbox."
     />
-    <meta property="og:title" content="EvoSlab v0.15.4 — Offline Artificial Life &amp; Evolution Simulator" />
+    <meta property="og:title" content="EvoSlab v0.15.5 — Offline Artificial Life &amp; Evolution Simulator" />
     <meta
       property="og:description"
       content="100% client-side offline artificial life, continuous Lenia nutrient fields, multi-segment organisms, and deterministic MAP-Elites sandbox."
@@ -20,8 +20,182 @@
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FFE600' stroke='%23000000' stroke-width='4'/%3E%3Crect x='20' y='4' width='8' height='8' fill='%23FF2E93'/%3E%3Ctext x='6' y='24' font-family='monospace' font-weight='bold' font-size='20' fill='%23000000'%3EE%3C/text%3E%3C/svg%3E"
     />
+    <style id="boot-splash-style">
+      #app-boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #FFF6B3;
+        background-image:
+          linear-gradient(to right, rgba(0, 0, 0, 0.08) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(0, 0, 0, 0.08) 1px, transparent 1px),
+          linear-gradient(to right, rgba(0, 0, 0, 0.16) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 1px, transparent 1px);
+        background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+        opacity: 1;
+        transition: opacity 280ms ease-out;
+        cursor: pointer;
+        user-select: none;
+        font-family: 'Space Mono', 'Cascadia Mono', Consolas, monospace;
+        color: #000000;
+      }
+      #app-boot-splash.is-exiting {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #app-boot-splash * {
+        box-sizing: border-box;
+        border-radius: 0px;
+      }
+      .boot-splash-card {
+        width: min(460px, calc(100vw - 32px));
+        background: #FFFFFF;
+        border: 4px solid #000000;
+        box-shadow: 6px 6px 0 0 #000000;
+        animation: boot-splash-card-in 180ms ease-out forwards;
+      }
+      .boot-splash-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        background: #FFE600;
+        border-bottom: 4px solid #000000;
+      }
+      .boot-splash-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .boot-splash-meta {
+        padding: 3px 8px;
+        background: #000000;
+        color: #FFE600;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .boot-splash-body {
+        padding: 20px 18px 16px;
+      }
+      .boot-splash-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .boot-splash-title {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: 0.02em;
+      }
+      .boot-splash-tag {
+        padding: 3px 8px;
+        background: #FF2E93;
+        color: #000000;
+        border: 2px solid #000000;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .boot-splash-sub {
+        margin: 8px 0 0;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .boot-splash-track {
+        margin-top: 16px;
+        height: 18px;
+        width: 100%;
+        background: #FFF6B3;
+        border: 3px solid #000000;
+        box-shadow: 3px 3px 0 0 #000000;
+        overflow: hidden;
+      }
+      .boot-splash-fill {
+        width: 100%;
+        height: 100%;
+        background: #FF2E93;
+        transform-origin: left center;
+        transform: scaleX(0);
+        animation: boot-splash-progress 1180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      .boot-splash-footer {
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .boot-splash-skip {
+        font-size: 10px;
+        letter-spacing: 0.03em;
+      }
+      @keyframes boot-splash-card-in {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes boot-splash-progress {
+        0% { transform: scaleX(0.08); }
+        55% { transform: scaleX(0.72); }
+        100% { transform: scaleX(1); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #app-boot-splash {
+          transition-duration: 80ms;
+        }
+        .boot-splash-card {
+          animation: none;
+          opacity: 1;
+          transform: none;
+        }
+        .boot-splash-fill {
+          animation: none;
+          transform: scaleX(1);
+        }
+      }
+    </style>
   </head>
   <body class="bg-[#FFF6B3] text-black antialiased selection:bg-black selection:text-[#FFE600]">
+    <div id="app-boot-splash" role="status" aria-live="polite" aria-label="Loading EvoSlab">
+      <div class="boot-splash-card">
+        <div class="boot-splash-bar">
+          <span class="boot-splash-brand">
+            <svg viewBox="0 0 100 100" width="22" height="22" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="10,16 26,16 50,52 74,16 90,16 90,84 74,84 74,39 50,74 26,39 26,84 10,84" fill="#000000" />
+              <rect x="42" y="14" width="16" height="16" fill="#FF2E93" stroke="#000000" stroke-width="5" />
+            </svg>
+            <span>MINH27TEN // BOOT</span>
+          </span>
+          <span id="boot-splash-meta" class="boot-splash-meta">v0.15.5 FREE</span>
+        </div>
+        <div class="boot-splash-body">
+          <div class="boot-splash-title-row">
+            <h1 class="boot-splash-title">EVOSLAB</h1>
+            <span class="boot-splash-tag">OFFLINE</span>
+          </div>
+          <p class="boot-splash-sub">Offline Artificial Life &amp; Evolution Simulator</p>
+          <div class="boot-splash-track" aria-hidden="true">
+            <div class="boot-splash-fill"></div>
+          </div>
+          <div class="boot-splash-footer">
+            <span id="boot-splash-status">INITIALIZING ECOSYSTEM...</span>
+            <span class="boot-splash-skip">CLICK OR ESC TO SKIP</span>
+          </div>
+        </div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

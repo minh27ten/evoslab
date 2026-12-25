@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { APP_VERSION, createStorageConfig } from './appMeta.ts';
 
-test('APP_VERSION defaults to 0.15.4 outside Vite build', () => {
-  assert.equal(APP_VERSION, '0.15.4');
+test('APP_VERSION defaults to 0.15.5 outside Vite build', () => {
+  assert.equal(APP_VERSION, '0.15.5');
 });
 
 test('createStorageConfig returns unified evoslab_v01_db and v0.1-v0.11 storage keys without pro prefix', () => {
