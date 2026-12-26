@@ -16,7 +16,7 @@ Offline single-file HTML artificial life & evolution simulator (MIT). WebGL2, 32
 
 - **Live Browser App & Downloads:** https://minh27ten.itch.io/evoslab
 - **GitHub Releases (Offline HTML & ZIP):** https://github.com/minh27ten/evoslab/releases
-- **Launch Demo Video:** https://www.youtube.com/watch?v=Lnav8ZohQZw
+- **Launch Demo Video:** https://www.youtube.com/watch?v=J8lvF7hq6_Y
 - **Repository:** https://github.com/minh27ten/evoslab
 - **Creator Hub:** https://minh27ten.itch.io/tools
 - **Support (Async):** `minh27ten@gmail.com`
