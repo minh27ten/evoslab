@@ -54,9 +54,9 @@ export const StatusFooter = memo(function StatusFooter({
   const carnPct = Math.max(0, 100 - herbPct - omniPct);
 
   return (
-    <footer className="es-panel-contain h-8 shrink-0 bg-white border-t-4 border-black px-2.5 flex items-center justify-between gap-2 text-[10px] font-bold select-none overflow-hidden whitespace-nowrap">
+    <footer className="es-panel-contain es-focus-inset h-9 shrink-0 bg-white border-t-4 border-black px-2.5 flex items-center justify-between gap-2 text-[10px] font-bold select-none overflow-hidden whitespace-nowrap">
       <div
-        className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden whitespace-nowrap tabular-nums"
+        className="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto whitespace-nowrap tabular-nums"
         data-testid="cell-probe"
         title={probeTitle}
       >
@@ -114,17 +114,17 @@ export const StatusFooter = memo(function StatusFooter({
             )}
           </>
         ) : pulse ? (
-          <div className="flex items-center gap-1.5 min-w-0 overflow-hidden" data-testid="terrarium-pulse">
+          <div className="flex items-center gap-1.5 min-w-0" data-testid="terrarium-pulse">
             <span
               className="w-14 h-3 border-2 border-black bg-white flex shrink-0 overflow-hidden"
-              title={`Trophic Split: ${pulse.herb}H / ${pulse.omni}O / ${pulse.carn}C`}
+              title={`Trophic Split: H:${pulse.herb} · O:${pulse.omni} · C:${pulse.carn}`}
             >
               {pulse.herb > 0 && <span className="h-full bg-[#34d399]" style={{ width: `${herbPct}%` }} />}
               {pulse.omni > 0 && <span className="h-full bg-[#FFE600]" style={{ width: `${omniPct}%` }} />}
               {pulse.carn > 0 && <span className="h-full bg-[#FF2E93]" style={{ width: `${carnPct}%` }} />}
             </span>
             <span className="border-2 border-black bg-[#FFF6B3] px-1.5 py-0 leading-4 shrink-0">
-              {pulse.herb}H/{pulse.omni}O/{pulse.carn}C
+              H:{pulse.herb} · O:{pulse.omni} · C:{pulse.carn}
             </span>
             <span className="border-2 border-black bg-[#FFE600] px-1.5 py-0 leading-4 shrink-0 uppercase">
               {pulse.season} · {pulse.circadianPhase}
@@ -143,7 +143,7 @@ export const StatusFooter = memo(function StatusFooter({
                   onClick={onJumpToShock}
                   data-testid="pulse-shock-btn"
                   title="Jump camera to active disturbance zone"
-                  className="border-2 border-black bg-[#FF2E93] bg-pink-focus text-black px-1.5 py-0 leading-4 shrink-0 uppercase cursor-pointer"
+                  className="border-2 border-black bg-[#FF2E93] bg-pink-focus text-black px-1.5 min-h-[24px] inline-flex items-center shrink-0 uppercase cursor-pointer"
                 >
                   !{formatDisturbanceKind(pulse.disturbanceKind)}
                 </button>
@@ -159,7 +159,7 @@ export const StatusFooter = memo(function StatusFooter({
                   onClick={onJumpToOutbreak}
                   data-testid="pulse-outbreak-btn"
                   title="Follow most infected host"
-                  className="border-2 border-black bg-[#FF2E93] bg-pink-focus text-black px-1.5 py-0 leading-4 shrink-0 cursor-pointer"
+                  className="border-2 border-black bg-[#FF2E93] bg-pink-focus text-black px-1.5 min-h-[24px] inline-flex items-center shrink-0 cursor-pointer"
                 >
                   {pulse.infectedCount} INF
                 </button>
@@ -175,7 +175,7 @@ export const StatusFooter = memo(function StatusFooter({
                   onClick={onToggleTour}
                   data-testid="pulse-tour-btn"
                   title="Pause Auto-Tour (A)"
-                  className="border-2 border-black bg-[#FFE600] bg-dark-focus text-black px-1.5 py-0 leading-4 shrink-0 cursor-pointer"
+                  className="border-2 border-black bg-[#FFE600] bg-dark-focus text-black px-1.5 min-h-[24px] inline-flex items-center shrink-0 cursor-pointer"
                 >
                   TOUR
                 </button>
@@ -190,7 +190,7 @@ export const StatusFooter = memo(function StatusFooter({
                 onClick={onUnmuteDispatch}
                 data-testid="btn-dispatch-unmute"
                 title="Re-enable automatic terrarium dispatches"
-                className="border-2 border-dashed border-black bg-[#FFF6B3] bg-dark-focus text-black px-1.5 py-0 leading-4 shrink-0 cursor-pointer"
+                className="border-2 border-dashed border-black bg-[#FFF6B3] bg-dark-focus text-black px-1.5 min-h-[24px] inline-flex items-center shrink-0 cursor-pointer"
               >
                 ALERTS OFF
               </button>
@@ -206,19 +206,19 @@ export const StatusFooter = memo(function StatusFooter({
       {probe ? (
         <>
           <div className="text-[10px] shrink-0 hidden 2xl:block">
-            Space: Play/Pause · .: Step · R: Reset · 0: 1:1 View · F11/F: Fullscreen · Z: Glass · A: Tour · N: Next Tour · U: Sound · S: 0.5x · [/]: Speed · M: Minimap · +/-/Arrows: Camera · T: Terrain · 1-9: Overlays · K: Thermal · V: Display · ?: About
+            [Space] Play/Pause · [.] Step · [R] Reset · [0] 1:1 · [F] Fullscreen · [Z] Glass · [A] Tour · [U] Sound · [K] Thermal · [V] Display · [?] Guide
           </div>
           <div className="text-[10px] shrink-0 hidden lg:block 2xl:hidden">
-            ?: About · Z: Glass · A: Tour
+            [?] Guide · [Z] Glass · [A] Tour · [F] Fullscreen
           </div>
         </>
       ) : (
         <>
           <div className="text-[10px] shrink-0 hidden 2xl:block">
-            Space: Play/Pause · .: Step · R: Reset · 0: 1:1 View · F11/F: Fullscreen · Z: Glass · A: Tour · N: Next Tour · U: Sound · S: 0.5x · [/]: Speed · M: Minimap · +/-/Arrows: Camera · T: Terrain · 1-9: Overlays · K: Thermal · V: Display · H: FX · ?: About
+            [Space] Play/Pause · [.] Step · [R] Reset · [0] 1:1 · [F] Fullscreen · [Z] Glass · [A] Tour · [U] Sound · [K] Thermal · [V] Display · [?] Guide
           </div>
           <div className="text-[10px] shrink-0 hidden lg:block 2xl:hidden">
-            ?: About · Z: Glass · A: Tour · F: Fullscreen
+            [?] Guide · [Z] Glass · [A] Tour · [F] Fullscreen
           </div>
         </>
       )}

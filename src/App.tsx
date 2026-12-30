@@ -130,7 +130,8 @@ export function App() {
   const initialVisualPreset: VisualPreset = initialPrefs?.visualPreset ?? 'cinematic';
   const initialLabMode: boolean = initialPrefs?.labMode ?? false;
   const initialOnboardingDismissed: boolean = initialPrefs?.onboardingDismissed ?? false;
-  const initialSidebarOpen: boolean = initialPrefs?.sidebarOpen ?? initialLabMode;
+  const isWideViewport = typeof window === 'undefined' || window.innerWidth >= 1280;
+  const initialSidebarOpen: boolean = initialPrefs?.sidebarOpen ?? (initialLabMode && isWideViewport);
   const initialMinimapOpen: boolean = initialPrefs?.minimapOpen ?? true;
   const initialFollowHeir: boolean = initialPrefs?.followHeir ?? true;
   const initialDispatchEnabled: boolean = initialPrefs?.dispatchEnabled ?? true;
@@ -160,6 +161,10 @@ export function App() {
   const followSelectedRef = useRef<boolean>(false);
   const followHeirRef = useRef<boolean>(initialFollowHeir);
   const inspectorCompactRef = useRef<boolean>(false);
+  const compactPillWidthRef = useRef<number>(0);
+  const onboardingVisibleRef = useRef<boolean>(false);
+  const resetArmedRef = useRef<boolean>(false);
+  const resetArmTimerRef = useRef<number | null>(null);
   const lastInspectedMetaRef = useRef<{
     id: number;
     lineageId: string;
@@ -198,6 +203,8 @@ export function App() {
   const [brush, setBrush] = useState<BrushState>(initialBrush);
   const [labMode, setLabMode] = useState<boolean>(initialLabMode);
   const [onboardingDismissed, setOnboardingDismissed] = useState<boolean>(initialOnboardingDismissed);
+  const [onboardingForced, setOnboardingForced] = useState<boolean>(false);
+  const [resetArmed, setResetArmed] = useState<boolean>(false);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(initialSidebarOpen);
   const [minimapOpen, setMinimapOpen] = useState<boolean>(initialMinimapOpen);
   const [glassMinimapOverride, setGlassMinimapOverride] = useState<boolean | null>(null);
@@ -228,6 +235,9 @@ export function App() {
       if (fieldParamSyncTimerRef.current !== null) {
         window.clearTimeout(fieldParamSyncTimerRef.current);
       }
+      if (resetArmTimerRef.current !== null) {
+        window.clearTimeout(resetArmTimerRef.current);
+      }
     };
   }, []);
 
@@ -247,7 +257,7 @@ export function App() {
   const warnStorageFailure = useCallback(() => {
     if (storageWarnedRef.current || !mountedRef.current) return;
     storageWarnedRef.current = true;
-    showToast('Browser storage full or blocked — changes stay active in memory only.');
+    showToast('Browser storage full or blocked: changes stay active in memory only.');
   }, [showToast]);
   warnStorageRef.current = warnStorageFailure;
 
@@ -297,6 +307,8 @@ export function App() {
     };
     setInspectedCreature(data);
     setInspectedRelations(buildInspectedRelations(engine.creatures, data));
+    setOnboardingDismissed(true);
+    setOnboardingForced(false);
     setFrontDrawer('inspector');
   }, []);
 
@@ -492,6 +504,7 @@ export function App() {
     selectedCreatureIdRef,
     followSelectedRef,
     inspectorCompactRef,
+    compactPillWidthRef,
     glassModeRef: observer.glassModeRef,
     glassDockIdleRef: observer.glassDockIdleRef,
     metaOpenRef: meta.metaOpenRef,
@@ -669,10 +682,41 @@ export function App() {
     ],
   );
 
+  const clearResetArm = useCallback(() => {
+    resetArmedRef.current = false;
+    setResetArmed(false);
+    if (resetArmTimerRef.current !== null) {
+      window.clearTimeout(resetArmTimerRef.current);
+      resetArmTimerRef.current = null;
+    }
+  }, []);
+
   const handleReset = useCallback(() => {
+    clearResetArm();
     resetWorldState();
     playUiCue('click');
-  }, [playUiCue, resetWorldState]);
+  }, [clearResetArm, playUiCue, resetWorldState]);
+
+  const handleRequestReset = useCallback(() => {
+    if (resetArmedRef.current) {
+      handleReset();
+      return;
+    }
+    resetArmedRef.current = true;
+    setResetArmed(true);
+    playUiCue('click');
+    showToast('Click RESET or press R again within 3.5s to reset world.');
+    if (resetArmTimerRef.current !== null) {
+      window.clearTimeout(resetArmTimerRef.current);
+    }
+    resetArmTimerRef.current = window.setTimeout(() => {
+      resetArmedRef.current = false;
+      resetArmTimerRef.current = null;
+      if (mountedRef.current) {
+        setResetArmed(false);
+      }
+    }, 3500);
+  }, [handleReset, playUiCue, showToast]);
 
   const handlePresetChange = useCallback(
     (preset: PresetId) => {
@@ -930,7 +974,17 @@ export function App() {
   }, [playUiCue]);
 
   const handleToggleInspectorCompact = useCallback(() => {
-    setInspectorCompact((prev) => !prev);
+    setInspectorCompact((prev) => {
+      const next = !prev;
+      if (!next && meta.metaOpenRef.current && typeof window !== 'undefined' && window.innerWidth < 1440) {
+        meta.closeMetaPanel(false);
+      }
+      return next;
+    });
+  }, [meta]);
+
+  const handleCompactPillWidthChange = useCallback((width: number) => {
+    compactPillWidthRef.current = width;
   }, []);
 
   const handleToggleMinimap = useCallback(() => {
@@ -1000,8 +1054,12 @@ export function App() {
   const handleToggleLabMode = useCallback(() => {
     setLabMode((prev) => {
       const next = !prev;
-      setSidebarOpen(next);
-      if (!next) {
+      if (next) {
+        setSidebarOpen(typeof window === 'undefined' || window.innerWidth >= 1280);
+        setOnboardingDismissed(true);
+        setOnboardingForced(false);
+      } else {
+        setSidebarOpen(false);
         meta.closeMetaPanel(false);
       }
       playUiCue(next ? 'toggle_on' : 'toggle_off');
@@ -1012,20 +1070,36 @@ export function App() {
 
   const handleEnterLabMode = useCallback(() => {
     setLabMode(true);
-    setSidebarOpen(true);
+    setSidebarOpen(typeof window === 'undefined' || window.innerWidth >= 1280);
+    setOnboardingDismissed(true);
+    setOnboardingForced(false);
     playUiCue('toggle_on');
   }, [playUiCue]);
 
   const handleDismissOnboarding = useCallback(() => {
     setOnboardingDismissed(true);
+    setOnboardingForced(false);
     playUiCue('deselect');
   }, [playUiCue]);
 
   const handleReplayOnboarding = useCallback(() => {
     closeAboutModal(false);
     setOnboardingDismissed(false);
+    setOnboardingForced(true);
     playUiCue('toggle_on');
   }, [closeAboutModal, playUiCue]);
+
+  const handleToggleMetaGuarded = useCallback(() => {
+    const opening = !meta.metaOpenRef.current;
+    if (opening) {
+      setOnboardingDismissed(true);
+      setOnboardingForced(false);
+      if (selectedCreatureIdRef.current !== null && !inspectorCompactRef.current && typeof window !== 'undefined' && window.innerWidth < 1440) {
+        setInspectorCompact(true);
+      }
+    }
+    meta.handleToggleMeta();
+  }, [meta]);
 
   const handleCloseInspector = useCallback(() => {
     selectCreatureById(null);
@@ -1051,6 +1125,7 @@ export function App() {
     lastRenderAlphaRef,
     aboutOpenRef,
     metaOpenRef: meta.metaOpenRef,
+    onboardingVisibleRef,
     glassModeRef: observer.glassModeRef,
     selectedCreatureIdRef,
     visualPresetRef,
@@ -1059,12 +1134,13 @@ export function App() {
     setFollowSelected,
     closeAboutModal,
     closeMetaPanel: meta.closeMetaPanel,
+    handleDismissOnboarding,
     handleToggleAbout,
     handleToggleGlass: observer.handleToggleGlass,
     selectCreatureById,
     handleTogglePause,
     handleStepOnce,
-    handleReset,
+    handleReset: handleRequestReset,
     handleResetView,
     handleToggleMinimap,
     handleZoomStep,
@@ -1084,6 +1160,8 @@ export function App() {
   const effectiveMinimapOpen = observer.glassMode
     ? (glassMinimapOverride ?? false)
     : minimapOpen;
+  const onboardingVisible = !observer.glassMode && !onboardingDismissed;
+  onboardingVisibleRef.current = onboardingVisible;
   const compactPillOpen = Boolean(inspectedCreature && inspectorCompact);
   const topBannerStyle = computeTopBannerLayout({
     compactPillOpen,
@@ -1154,11 +1232,12 @@ export function App() {
           metaOpen={meta.metaOpen}
           aboutOpen={aboutOpen}
           labMode={labMode}
+          resetArmed={resetArmed}
           metaButtonRef={metaToggleBtnRef}
           aboutButtonRef={aboutButtonRef}
           onTogglePause={handleTogglePause}
           onStepOnce={handleStepOnce}
-          onReset={handleReset}
+          onReset={handleRequestReset}
           onPresetChange={handlePresetChange}
           onMapSizeChange={handleMapSizeChange}
           onToggleFullscreen={fullscreen.handleToggleFullscreenClick}
@@ -1168,7 +1247,7 @@ export function App() {
           onVisualPresetChange={handleVisualPresetChange}
           onSpeedChange={handleSpeedChange}
           onInspectElite={handleInspectElite}
-          onToggleMeta={meta.handleToggleMeta}
+          onToggleMeta={handleToggleMetaGuarded}
           onSaveJSON={persistence.handleSaveJSON}
           onSaveBinary={persistence.handleSaveBinary}
           onLoadFile={persistence.handleLoadFile}
@@ -1176,6 +1255,16 @@ export function App() {
           onToggleSidebar={handleToggleSidebar}
           onToggleAbout={handleToggleAbout}
           onToggleLabMode={handleToggleLabMode}
+        />
+      )}
+
+      {onboardingVisible && (
+        <OnboardingCard
+          forceVisible={onboardingForced}
+          onToggleTour={observer.handleToggleTour}
+          onInspectCreature={handleInspectElite}
+          onEnterLabMode={handleEnterLabMode}
+          onDismiss={handleDismissOnboarding}
         />
       )}
 
@@ -1237,6 +1326,7 @@ export function App() {
               dispatch={observer.dispatch}
               topBannerStyle={topBannerStyle}
               visualPreset={visualPreset}
+              temperatureOverlayOpen={layers.temperature}
               metaOpen={meta.metaOpen}
               minimapOpen={effectiveMinimapOpen}
               telemetry={telemetry}
@@ -1293,6 +1383,7 @@ export function App() {
                 onBringToFront={handleBringInspectorToFront}
                 onToggleFollow={handleToggleFollow}
                 onToggleCompact={handleToggleInspectorCompact}
+                onCompactWidthChange={handleCompactPillWidthChange}
                 onToggleFollowHeir={handleToggleFollowHeir}
                 onOpenLabMode={handleEnterLabMode}
                 onNextTourShot={observer.handleNextTourShot}
@@ -1300,15 +1391,6 @@ export function App() {
                 onJumpBack={handleJumpBackInspected}
                 onSelectFittest={handleInspectElite}
                 onClose={handleCloseInspector}
-              />
-            )}
-
-            {!observer.glassMode && !onboardingDismissed && (
-              <OnboardingCard
-                onToggleTour={observer.handleToggleTour}
-                onInspectCreature={handleInspectElite}
-                onEnterLabMode={handleEnterLabMode}
-                onDismiss={handleDismissOnboarding}
               />
             )}
 

@@ -167,10 +167,10 @@ export function computeTopBannerLayout(opts: TopBannerLayoutOptions): {
   const activeMetaOpen = !opts.glassMode && opts.metaOpen;
   return {
     top: opts.compactPillOpen
-      ? '56px'
+      ? '60px'
       : opts.tourActive && !opts.inspectedOpen
-        ? '52px'
-        : '12px',
+        ? '56px'
+        : '34px',
     left: opts.compactPillOpen
       ? '12px'
       : opts.inspectedOpen && activeMetaOpen
@@ -197,6 +197,7 @@ export function computeTopBannerLayout(opts: TopBannerLayoutOptions): {
 export interface CanvasBadgeOffsetOptions {
   hasSelectedCreature: boolean;
   inspectorCompact: boolean;
+  compactPillWidthPx?: number;
   metaOpen: boolean;
   glassMode: boolean;
   tourActive: boolean;
@@ -213,9 +214,13 @@ export function computeCanvasBadgeOffsets(
 ): CanvasBadgeOffsets {
   const metaOnLeft = !opts.hasSelectedCreature && !opts.glassMode && opts.metaOpen;
   const metaOnRight = opts.hasSelectedCreature && !opts.glassMode && opts.metaOpen;
+  const dynamicCompactLeft =
+    opts.compactPillWidthPx !== undefined && opts.compactPillWidthPx > 0
+      ? Math.max(520, Math.ceil(opts.compactPillWidthPx) + 24)
+      : 520;
   const leftOffsetPx = opts.hasSelectedCreature
     ? opts.inspectorCompact
-      ? 520
+      ? dynamicCompactLeft
       : 414
     : metaOnLeft
       ? 392

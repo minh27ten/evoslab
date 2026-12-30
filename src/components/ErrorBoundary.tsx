@@ -75,7 +75,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         <div className="w-full max-w-lg bg-white border-4 border-black brutal-shadow-lg">
           <div className="bg-[#FFE600] border-b-4 border-black px-4 py-2.5 flex items-center justify-between gap-2">
             <h1 className="text-sm font-bold uppercase tracking-wider">
-              EVOSLAB v{APP_VERSION} — RENDER RECOVERY
+              EVOSLAB v{APP_VERSION} - RENDER RECOVERY
             </h1>
             <span className="border-2 border-black bg-[#FF2E93] text-black px-2 py-0.5 text-[10px] font-bold uppercase">
               ERROR

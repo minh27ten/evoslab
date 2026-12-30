@@ -1028,7 +1028,7 @@ export class SimulationEngine {
 
   /**
    * Applies a validated Stage 5 RulePatch (parameter overrides + optional seasonal wave / custom hook).
-   * Pure TypeScript — uses zero dynamic eval.
+   * Pure TypeScript - uses zero dynamic eval.
    */
   applySafeRulePatch(
     patch: RulePatch | null,

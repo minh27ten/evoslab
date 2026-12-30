@@ -108,7 +108,7 @@ export const SeedSlotsExportSection = memo(function SeedSlotsExportSection({
         className="w-full flex items-center justify-between gap-2 text-left bg-dark-focus cursor-pointer"
       >
         <span className="text-[11px] font-bold bg-[#FFE600] border-2 border-black px-1.5 py-0.5">
-          [06] SEED, SLOTS &amp; EXPORT
+          [08] SEED, SLOTS &amp; EXPORT
         </span>
         <span className="border-2 border-black bg-white px-1 text-[10px] font-bold">
           {open ? '[-]' : '[+]'}
@@ -176,7 +176,7 @@ export const SeedSlotsExportSection = memo(function SeedSlotsExportSection({
 
           <div className="space-y-1.5">
             <div className="text-[10px] font-bold text-black uppercase">
-              Quick-Save Slots (IndexedDB)
+              Quick-Save Slots (Local Browser)
             </div>
             {QUICK_SAVE_SLOTS.map((slotId, index) => {
               const summary = slots[slotId];
@@ -214,7 +214,7 @@ export const SeedSlotsExportSection = memo(function SeedSlotsExportSection({
                       title={summary ? `Overwrite ${slotLabel}` : `Save current world to ${slotLabel}`}
                       className="brutal-btn-sm bg-[#FFE600] bg-dark-focus text-black px-1 py-0.5 text-[10px] font-bold inline-flex items-center justify-center gap-0.5"
                     >
-                      <Save className="w-2.5 h-2.5" aria-hidden="true" />
+                      <Save className="w-3 h-3" aria-hidden="true" />
                       <span>{summary ? 'OVERWRITE' : 'SAVE'}</span>
                     </button>
                     <button
@@ -225,7 +225,7 @@ export const SeedSlotsExportSection = memo(function SeedSlotsExportSection({
                       title={`Load world from ${slotLabel}`}
                       className="brutal-btn-sm bg-white bg-dark-focus text-black px-1.5 py-0.5 text-[10px] font-bold inline-flex items-center justify-center gap-0.5"
                     >
-                      <Upload className="w-2.5 h-2.5" aria-hidden="true" />
+                      <Upload className="w-3 h-3" aria-hidden="true" />
                       <span>LOAD</span>
                     </button>
                     <button
@@ -249,7 +249,7 @@ export const SeedSlotsExportSection = memo(function SeedSlotsExportSection({
                           : 'bg-white bg-dark-focus text-black'
                       }`}
                     >
-                      <Trash2 className="w-2.5 h-2.5" aria-hidden="true" />
+                      <Trash2 className="w-3 h-3" aria-hidden="true" />
                       {armedClearSlot === slotId && <span>CONFIRM</span>}
                     </button>
                   </div>
@@ -279,7 +279,7 @@ export const SeedSlotsExportSection = memo(function SeedSlotsExportSection({
               className="brutal-btn-sm bg-[#FFE600] bg-dark-focus text-black px-2 py-1.5 text-[11px] font-bold inline-flex items-center justify-center gap-1"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>CSV DATA</span>
+              <span>HISTORY CSV</span>
             </button>
           </div>
         </>

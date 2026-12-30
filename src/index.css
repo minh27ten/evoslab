@@ -32,6 +32,11 @@ body,
   -webkit-font-smoothing: antialiased;
 }
 
+.es-yellow-on-black {
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+}
+
 /* Neo-Brutalist Drafting Grid (20px minor / 100px major) */
 .drafting-grid {
   background-color: #fff6b3;
@@ -44,7 +49,7 @@ body,
   background-position: -1px -1px;
 }
 
-/* Hard Offset Shadows — Zero Blur */
+/* Hard Offset Shadows - Zero Blur */
 .brutal-shadow {
   box-shadow: 4px 4px 0 0 #000000;
 }
@@ -62,7 +67,7 @@ body,
   .brutal-btn {
     border: 3px solid #000000;
     box-shadow: 3px 3px 0 0 #000000;
-    transition: transform 80ms ease-out, box-shadow 80ms ease-out, background-color 80ms ease-out;
+    transition: transform 80ms ease-out, box-shadow 80ms ease-out;
     cursor: pointer;
   }
 
@@ -79,7 +84,7 @@ body,
   .brutal-btn-sm {
     border: 2px solid #000000;
     box-shadow: 2px 2px 0 0 #000000;
-    transition: transform 80ms ease-out, box-shadow 80ms ease-out, background-color 80ms ease-out;
+    transition: transform 80ms ease-out, box-shadow 80ms ease-out;
     cursor: pointer;
   }
 
@@ -125,6 +130,12 @@ a:focus-visible {
 input[type="checkbox"].brutal-checkbox:checked:focus-visible {
   outline: 3px solid #000000;
   outline-offset: 2px;
+}
+
+.es-focus-inset button:focus-visible,
+.es-focus-inset select:focus-visible,
+.es-focus-inset input:focus-visible {
+  outline-offset: -2px;
 }
 
 /* Range Input Neo-Brutalist Override */
@@ -216,9 +227,11 @@ input[type="checkbox"].brutal-checkbox:checked::before {
 }
 
 /* Crisp Custom Scrollbars */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #000000 #fff6b3;
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #000000 #fff6b3;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -229,6 +242,17 @@ input[type="checkbox"].brutal-checkbox:checked::before {
 ::-webkit-scrollbar-track {
   background: #fff6b3;
   border-left: 2px solid #000000;
+}
+
+::-webkit-scrollbar-track:horizontal {
+  border-left: none;
+  border-top: 2px solid #000000;
+}
+
+::-webkit-scrollbar-corner {
+  background: #fff6b3;
+  border-left: 2px solid #000000;
+  border-top: 2px solid #000000;
 }
 
 ::-webkit-scrollbar-thumb {

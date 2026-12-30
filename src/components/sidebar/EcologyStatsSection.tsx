@@ -35,7 +35,7 @@ export const EcologyStatsSection = memo(function EcologyStatsSection({
         className="w-full flex items-center justify-between gap-2 text-left bg-dark-focus cursor-pointer"
       >
         <span className="text-[11px] font-bold bg-[#FFE600] border-2 border-black px-1.5 py-0.5">
-          [04] ECOLOGY &amp; EVOLUTION
+          [02] ECOLOGY &amp; EVOLUTION
         </span>
         <span className="border-2 border-black bg-white px-1 text-[10px] font-bold">
           {open ? '[-]' : '[+]'}
@@ -159,11 +159,19 @@ export const EcologyStatsSection = memo(function EcologyStatsSection({
               {formatFixed(stats.meanTemperature, 2)} · {stats.wildfireCount} · {evolution.aposematicAvoids}
             </span>
           </div>
-          <div className="flex items-center justify-between gap-2" data-testid="stat-v14-dynamics">
-            <span>HP · Gravid · Par · Fire</span>
-            <span>
-              {formatPct(evolution.meanHealth, 0)}% · {evolution.gravidCount} · {evolution.activeParasiteCount} · {stats.activeFireCells}
-            </span>
+          <div className="space-y-0.5" data-testid="stat-v14-dynamics">
+            <div className="flex items-center justify-between gap-2">
+              <span>Mean HP · Gravid</span>
+              <span>
+                {formatPct(evolution.meanHealth, 0)}% · {evolution.gravidCount}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span>Parasites · Fire</span>
+              <span>
+                {evolution.activeParasiteCount} · {stats.activeFireCells}
+              </span>
+            </div>
           </div>
           <div className="space-y-1 pt-0.5 text-[10px]" data-testid="energy-pyramid-bars">
             <div className="grid grid-cols-5 gap-1 text-center">

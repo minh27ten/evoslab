@@ -18,7 +18,7 @@ import { WorldGrid } from './WorldGrid.ts';
 import { FIELD_PARAM_KEYS, WORLD_PRESETS } from './presets.ts';
 import type { RulePatch } from './types.ts';
 
-describe('Stage 5 — Offline Meta-Evolution, MAP-Elites Archive, Pure-TS AST Sandbox & Auto-Rollback', () => {
+describe('Stage 5 - Offline Meta-Evolution, MAP-Elites Archive, Pure-TS AST Sandbox & Auto-Rollback', () => {
   it('computes Open-Endedness metrics and valid 5x5 MAP-Elites coordinates', () => {
     const engine = new SimulationEngine({
       seed: 9101,

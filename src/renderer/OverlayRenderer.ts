@@ -91,6 +91,7 @@ export class OverlayRenderer {
   private readonly visiblePoseY: number[] = [];
   private readonly visiblePoseAngle: number[] = [];
   private readonly cullIdxBuf: number[] = [];
+  private readonly placedLabelBoxes: number[] = [];
   private readonly flowTmp = { x: 0, y: 0 };
   private readonly transformScratch: WorldScreenTransform = {
     originX: 0,
@@ -202,9 +203,9 @@ export class OverlayRenderer {
     const availW = widthCss - minBadgeX - rightReserve;
     if (availW >= textW) {
       const maxBadgeX = widthCss - rightReserve - textW;
-      const insideTop = t.originY < 18 || minBadgeX > 8;
+      const insideTop = t.originY < 24 || minBadgeX > 8;
       const labelX = Math.max(minBadgeX, Math.min(maxBadgeX, t.originX + 6));
-      const labelY = insideTop ? 16 : t.originY - 6;
+      const labelY = insideTop ? 16 : t.originY - 10;
       if (insideTop) {
         ctx.fillStyle = 'rgba(5, 8, 17, 0.76)';
         ctx.fillRect(labelX - 4, labelY - 11, textW + 8, cycleMeta ? 20 : 15);
@@ -584,6 +585,8 @@ export class OverlayRenderer {
       ctx.restore();
     }
 
+    this.placedLabelBoxes.length = 0;
+
     // Pass B: Creature bodies, trait-driven appendages, vision cones, and annotations (plus seam ghosts)
     if (useOverviewGlyphs) {
       this.overviewGlyphs.renderBatched(
@@ -772,6 +775,7 @@ export class OverlayRenderer {
         worldH,
         isToroidal,
         ox === 0 && oy === 0,
+        this.placedLabelBoxes,
       );
     }
   }
@@ -783,6 +787,7 @@ export class OverlayRenderer {
     this.visiblePoseY.length = 0;
     this.visiblePoseAngle.length = 0;
     this.cullIdxBuf.length = 0;
+    this.placedLabelBoxes.length = 0;
     this.overviewGlyphs.dispose();
     this.lastBadgeText = '';
     this.lastBadgeWidth = 0;

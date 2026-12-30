@@ -340,7 +340,7 @@ describe('UI formatters, shortcut guards, and neural label parity', () => {
         glassMode: false,
         tourActive: true,
       }).top,
-      '52px',
+      '56px',
     );
     assert.equal(
       computeTopBannerLayout({
@@ -350,7 +350,18 @@ describe('UI formatters, shortcut guards, and neural label parity', () => {
         glassMode: false,
         tourActive: true,
       }).top,
-      '12px',
+      '34px',
+    );
+    assert.equal(
+      computeCanvasBadgeOffsets({
+        hasSelectedCreature: true,
+        inspectorCompact: true,
+        compactPillWidthPx: 610,
+        metaOpen: false,
+        glassMode: false,
+        tourActive: false,
+      }).leftOffsetPx,
+      634,
     );
 
     const baseProbe = {

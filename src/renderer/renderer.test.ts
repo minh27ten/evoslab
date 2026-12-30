@@ -24,7 +24,7 @@ import { ViewportController } from './ViewportController.ts';
 import { VisualStateTracker, interpolateWorldCoord } from './VisualStateTracker.ts';
 import { WebGLFieldRenderer, isFieldUploadNeeded, isTerrainUploadNeeded } from './WebGLFieldRenderer.ts';
 
-describe('Visual Overhaul — Procedural Morphology, Pooled Particles, Camera & LOD', () => {
+describe('Visual Overhaul - Procedural Morphology, Pooled Particles, Camera & LOD', () => {
   it('maintains bounded Verlet spine distances, pools idle spines, and snaps cleanly across toroidal jumps', () => {
     const engine = new SimulationEngine({ seed: 4242, preset: 'balanced_oasis' });
     const c = engine.creatures[0];

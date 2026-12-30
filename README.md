@@ -51,8 +51,8 @@ Reference fixtures for supported import/upload slots live in `samples/` (`README
 
 ## License
 
-[MIT](LICENSE) — Copyright (c) 2026 minh27ten
+[MIT](LICENSE) - Copyright (c) 2026 minh27ten
 
 [![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to)
 
-<!-- slug: evoslab | edition: single | version: v0.16 -->
+<!-- slug: evoslab | edition: single | version: v0.16.1 -->

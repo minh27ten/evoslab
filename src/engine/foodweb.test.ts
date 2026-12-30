@@ -15,7 +15,7 @@ function sumFloat32(arr: Float32Array): number {
   return sum;
 }
 
-describe('Food Web Balance — Selective Predation, Starvation & Resource Scarcity', () => {
+describe('Food Web Balance - Selective Predation, Starvation & Resource Scarcity', () => {
   it('causes isolated organisms without food to weaken, die of starvation, and return carcass nutrients', () => {
     const engine = new SimulationEngine({
       width: 120,

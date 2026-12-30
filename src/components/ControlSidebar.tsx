@@ -122,6 +122,23 @@ export const ControlSidebar = memo(function ControlSidebar({
     }
   }, [brush.tool]);
 
+  const isObserveMode =
+    openSections.overlays &&
+    openSections.ecology &&
+    openSections.fields &&
+    openSections.seedSlots &&
+    !openSections.audio &&
+    !openSections.brush &&
+    !openSections.physics;
+  const isAllExpanded =
+    openSections.overlays &&
+    openSections.ecology &&
+    openSections.fields &&
+    openSections.seedSlots &&
+    openSections.audio &&
+    openSections.brush &&
+    openSections.physics;
+
   return (
     <aside
       aria-label="Simulation Controls"
@@ -131,6 +148,7 @@ export const ControlSidebar = memo(function ControlSidebar({
       <div className="grid grid-cols-2 gap-1.5" data-testid="sidebar-mode-bar">
         <button
           type="button"
+          aria-pressed={isObserveMode}
           onClick={() =>
             setOpenSections({
               overlays: true,
@@ -143,13 +161,16 @@ export const ControlSidebar = memo(function ControlSidebar({
             })
           }
           data-testid="btn-sidebar-observe"
-          className="brutal-btn-sm bg-[#FFE600] bg-dark-focus text-black px-2 py-1 text-[10px] font-bold"
+          className={`brutal-btn-sm min-h-[24px] px-2 py-1 text-[10px] font-bold ${
+            isObserveMode ? 'bg-[#FFE600] bg-dark-focus text-black' : 'bg-white bg-dark-focus text-black'
+          }`}
           title="Collapse active edit tools to focus on passive observation"
         >
           OBSERVE
         </button>
         <button
           type="button"
+          aria-pressed={isAllExpanded}
           onClick={() =>
             setOpenSections({
               overlays: true,
@@ -162,7 +183,9 @@ export const ControlSidebar = memo(function ControlSidebar({
             })
           }
           data-testid="btn-sidebar-expand-all"
-          className="brutal-btn-sm bg-white bg-dark-focus text-black px-2 py-1 text-[10px] font-bold"
+          className={`brutal-btn-sm min-h-[24px] px-2 py-1 text-[10px] font-bold ${
+            isAllExpanded ? 'bg-[#FFE600] bg-dark-focus text-black' : 'bg-white bg-dark-focus text-black'
+          }`}
           title="Expand all workbench sections"
         >
           EXPAND ALL

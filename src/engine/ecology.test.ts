@@ -55,7 +55,7 @@ function assertZeroNaNAndWallContainment(engine: SimulationEngine): void {
   }
 }
 
-describe('Stage 3 — Pushable RigidObjects, Predation, Swarm Signaling & Anti-Extinction', () => {
+describe('Stage 3 - Pushable RigidObjects, Predation, Swarm Signaling & Anti-Extinction', () => {
   it('survives high-intensity creature & object collision stress with zero NaN and zero wall tunneling', () => {
     const engine = new SimulationEngine({
       width: 80,

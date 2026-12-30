@@ -548,9 +548,9 @@ export const WorldMinimap = memo(
       data-testid="world-minimap"
       onMouseDown={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
-      className="es-panel-contain absolute right-3 bottom-3 z-20 w-[198px] bg-white border-[3px] border-black brutal-shadow-sm select-none"
+      className="es-panel-contain es-focus-inset absolute right-3 bottom-3 z-20 w-[208px] bg-white border-[3px] border-black brutal-shadow-sm select-none"
     >
-      <div className="bg-[#FFE600] border-b-2 border-black px-1.5 py-0.5 flex items-center justify-between gap-1">
+      <div className="bg-[#FFE600] border-b-2 border-black px-1.5 py-1 flex items-center justify-between gap-1">
         <div className="flex items-center gap-1 min-w-0">
           <span className="text-[10px] font-bold uppercase tracking-wider text-black">MAP</span>
           <span
@@ -571,7 +571,7 @@ export const WorldMinimap = memo(
             data-testid="btn-minimap-zoom-out"
             aria-label="Zoom out camera (-)"
             title="Zoom out (-)"
-            className="brutal-btn-sm bg-white bg-dark-focus text-black px-1 py-0 text-[10px] font-bold leading-tight"
+            className="brutal-btn-sm min-h-[24px] min-w-[24px] bg-white bg-dark-focus text-black px-1 py-0 text-[10px] font-bold leading-tight inline-flex items-center justify-center"
           >
             -
           </button>
@@ -584,7 +584,7 @@ export const WorldMinimap = memo(
             data-testid="btn-minimap-reset"
             aria-label="Reset camera zoom (0)"
             title="Reset zoom 1:1 (0)"
-            className="brutal-btn-sm bg-white bg-dark-focus text-black px-1 py-0 text-[10px] font-bold leading-tight"
+            className="brutal-btn-sm min-h-[24px] min-w-[24px] bg-white bg-dark-focus text-black px-1 py-0 text-[10px] font-bold leading-tight inline-flex items-center justify-center"
           >
             1:1
           </button>
@@ -597,7 +597,7 @@ export const WorldMinimap = memo(
             data-testid="btn-minimap-zoom-in"
             aria-label="Zoom in camera (+)"
             title="Zoom in (+)"
-            className="brutal-btn-sm bg-white bg-dark-focus text-black px-1 py-0 text-[10px] font-bold leading-tight"
+            className="brutal-btn-sm min-h-[24px] min-w-[24px] bg-white bg-dark-focus text-black px-1 py-0 text-[10px] font-bold leading-tight inline-flex items-center justify-center"
           >
             +
           </button>
@@ -607,9 +607,9 @@ export const WorldMinimap = memo(
             data-testid="btn-toggle-minimap"
             aria-label="Hide World Minimap (M)"
             title="Hide Minimap (M)"
-            className="brutal-btn-sm bg-white bg-dark-focus text-black p-0.5 leading-none"
+            className="brutal-btn-sm min-h-[24px] min-w-[24px] bg-white bg-dark-focus text-black p-0.5 leading-none inline-flex items-center justify-center"
           >
-            <X className="w-2.5 h-2.5" aria-hidden="true" />
+            <X className="w-3 h-3" aria-hidden="true" />
           </button>
         </div>
       </div>

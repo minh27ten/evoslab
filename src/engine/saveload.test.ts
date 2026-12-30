@@ -17,7 +17,7 @@ import {
   isBinarySnapshot,
 } from './SnapshotCodec.ts';
 
-describe('Stage 4 — Organism Inspector, History Ring Buffer & JSON/Binary Save-Load', () => {
+describe('Stage 4 - Organism Inspector, History Ring Buffer & JSON/Binary Save-Load', () => {
   it('records monotonic bounded ecology history samples across simulation ticks', { timeout: 120000 }, () => {
     const engine = new SimulationEngine({ seed: 1010, preset: 'balanced_oasis' });
     assert.equal(engine.history.length, 1);

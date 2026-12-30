@@ -1,10 +1,10 @@
-import { memo } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { Crosshair, X } from 'lucide-react';
 import { getCompactActionBadge } from '../core/uiFormatters.ts';
 import type { BodyPlan, CreatureInspectionData, DietKind } from '../engine/types.ts';
 
 export const DIET_LABELS: Record<DietKind, { label: string; bg: string }> = {
-  herbivore: { label: 'Herbivore', bg: '#FFFFFF' },
+  herbivore: { label: 'Herbivore', bg: '#34d399' },
   omnivore: { label: 'Omnivore', bg: '#FFE600' },
   carnivore: { label: 'Carnivore', bg: '#FF2E93' },
 };
@@ -48,6 +48,7 @@ export interface CompactInspectorPillProps {
   onBringToFront?: () => void;
   onToggleFollow: () => void;
   onToggleCompact?: () => void;
+  onWidthChange?: (width: number) => void;
   onToggleFollowHeir?: () => void;
   onNextTourShot?: () => void;
   onClose: () => void;
@@ -69,10 +70,28 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
   onBringToFront,
   onToggleFollow,
   onToggleCompact,
+  onWidthChange,
   onToggleFollowHeir,
   onNextTourShot,
   onClose,
 }: CompactInspectorPillProps) {
+  const pillRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = pillRef.current;
+    if (!el || !onWidthChange) return;
+    const report = () => onWidthChange(el.getBoundingClientRect().width);
+    report();
+    if (typeof ResizeObserver === 'undefined') {
+      return () => onWidthChange(0);
+    }
+    const ro = new ResizeObserver(report);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      onWidthChange(0);
+    };
+  }, [onWidthChange]);
+
   const diet = DIET_LABELS[data.dietKind];
   const hiddenCount = data.hiddenTier1Count + data.hiddenTier2Count;
   const compactAction = !tourLabel && !bothDrawersOpen ? getCompactActionBadge(data) : null;
@@ -84,10 +103,11 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
         : 'max-w-[calc(100%-24px)]';
   return (
     <aside
+      ref={pillRef}
       aria-label="Organism Inspector Pill"
       onMouseDown={onBringToFront}
       data-testid="creature-inspector-compact"
-      className={`absolute left-3 top-3 ${widthLimitClass} es-panel-contain bg-white border-[3px] border-black brutal-shadow-sm ${zIndexClass} flex flex-nowrap overflow-hidden whitespace-nowrap items-center gap-1.5 px-2 py-1 text-[10px] font-bold tabular-nums select-none`}
+      className={`absolute left-3 top-3 ${widthLimitClass} es-panel-contain es-focus-inset bg-white border-[3px] border-black brutal-shadow-sm ${zIndexClass} flex flex-nowrap overflow-hidden whitespace-nowrap items-center gap-1.5 px-2 py-1 text-[10px] font-bold tabular-nums select-none`}
     >
       <span
         className="w-2.5 h-2.5 border border-black shrink-0 inline-block"
@@ -109,8 +129,11 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
       </span>
       <span className="shrink-0">F{data.genome.generation}</span>
       {!bothDrawersOpen && (
-        <span className="border border-black bg-[#FFF6B3] px-1 py-0 text-[10px] shrink-0">
-          {hiddenCount}H
+        <span
+          className="border border-black bg-[#FFF6B3] px-1 py-0 text-[10px] shrink-0"
+          title={`${hiddenCount} hidden brain neurons`}
+        >
+          {hiddenCount}N
         </span>
       )}
       {data.alive ? (
@@ -138,7 +161,7 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
               data-testid="btn-tour-next"
               title="Next Auto-Tour shot (N)"
               aria-label="Next Auto-Tour shot"
-              className="brutal-btn-sm shrink-0 bg-white bg-dark-focus text-black px-1 py-0 text-[10px] font-bold"
+              className="brutal-btn-sm min-h-[24px] min-w-[24px] shrink-0 bg-white bg-dark-focus text-black px-1 py-0 text-[10px] font-bold inline-flex items-center justify-center"
             >
               »
             </button>
@@ -157,8 +180,8 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
       )}
       <button
         type="button"
-        className={`brutal-btn-sm shrink-0 px-1.5 py-0 text-[10px] font-bold inline-flex items-center gap-0.5 ${
-          followSelected ? 'bg-[#FF2E93] bg-pink-focus text-black' : 'bg-white bg-dark-focus text-black'
+        className={`brutal-btn-sm min-h-[24px] shrink-0 px-1.5 py-0 text-[10px] font-bold inline-flex items-center gap-1 ${
+          followSelected ? 'bg-[#FFE600] bg-dark-focus text-black' : 'bg-white bg-dark-focus text-black'
         }`}
         onClick={onToggleFollow}
         disabled={!data.alive}
@@ -166,13 +189,13 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
         data-testid="btn-follow-creature"
         title={data.alive ? 'Lock camera to follow this organism' : 'Cannot follow deceased organism'}
       >
-        <Crosshair className="w-2.5 h-2.5" aria-hidden="true" />
-        <span>{followSelected ? 'Following' : 'Follow'}</span>
+        <Crosshair className="w-3 h-3" aria-hidden="true" />
+        <span>{followSelected ? 'FOLLOWING' : 'FOLLOW'}</span>
       </button>
       {onToggleFollowHeir && (
         <button
           type="button"
-          className={`brutal-btn-sm shrink-0 px-1.5 py-0 text-[10px] font-bold ${
+          className={`brutal-btn-sm min-h-[24px] shrink-0 px-1.5 py-0 text-[10px] font-bold ${
             followHeir ? 'bg-[#FFE600] bg-dark-focus text-black' : 'bg-white bg-dark-focus text-black'
           }`}
           onClick={onToggleFollowHeir}
@@ -186,7 +209,7 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
       {onToggleCompact && (
         <button
           type="button"
-          className="brutal-btn-sm shrink-0 bg-white bg-dark-focus text-black px-1.5 py-0 text-[10px] font-bold"
+          className="brutal-btn-sm min-h-[24px] shrink-0 bg-white bg-dark-focus text-black px-1.5 py-0 text-[10px] font-bold"
           onClick={onToggleCompact}
           data-testid="btn-inspector-expand"
           title="Expand full Organism Inspector"
@@ -196,7 +219,7 @@ export const CompactInspectorPill = memo(function CompactInspectorPill({
       )}
       <button
         type="button"
-        className="brutal-btn-sm shrink-0 bg-white bg-dark-focus text-black p-0.5"
+        className="brutal-btn-sm min-h-[24px] min-w-[24px] shrink-0 bg-white bg-dark-focus text-black p-0.5 inline-flex items-center justify-center"
         onClick={onClose}
         data-testid="btn-close-inspector"
         aria-label="Close Organism Inspector"

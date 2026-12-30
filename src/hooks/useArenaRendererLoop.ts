@@ -72,6 +72,7 @@ export interface UseArenaRendererLoopArgs {
   selectedCreatureIdRef: MutableRefObject<number | null>;
   followSelectedRef: MutableRefObject<boolean>;
   inspectorCompactRef: MutableRefObject<boolean>;
+  compactPillWidthRef?: MutableRefObject<number>;
   glassModeRef: MutableRefObject<boolean>;
   glassDockIdleRef: MutableRefObject<boolean>;
   metaOpenRef: MutableRefObject<boolean>;
@@ -122,6 +123,7 @@ export function useArenaRendererLoop({
   selectedCreatureIdRef,
   followSelectedRef,
   inspectorCompactRef,
+  compactPillWidthRef,
   glassModeRef,
   glassDockIdleRef,
   metaOpenRef,
@@ -358,6 +360,7 @@ export function useArenaRendererLoop({
       const badgeOpts = badgeOptsScratchRef.current;
       badgeOpts.hasSelectedCreature = selectedCreatureIdRef.current !== null;
       badgeOpts.inspectorCompact = inspectorCompactRef.current;
+      badgeOpts.compactPillWidthPx = compactPillWidthRef?.current || undefined;
       badgeOpts.metaOpen = metaOpenRef.current;
       badgeOpts.glassMode = glassModeRef.current;
       badgeOpts.tourActive = tourActiveRef.current;
@@ -433,20 +436,20 @@ export function useArenaRendererLoop({
     overlayRendererRef.current = overlayRenderer;
     setRendererMode(fieldRenderer.mode);
     if (fieldRenderer.isContextLost()) {
-      showToast('Renderer fallback unavailable — reload or check browser GPU settings.');
+      showToast('Renderer fallback unavailable - reload or check browser GPU settings.');
     }
 
     const onWebglContextLost = (e: Event) => {
       e.preventDefault();
       if (mountedRef.current) {
-        showToast('WebGL graphics context lost — waiting for recovery...');
+        showToast('WebGL graphics context lost - waiting for recovery...');
       }
     };
     const onWebglContextRestored = () => {
       if (mountedRef.current) {
         setRendererMode(fieldRenderer.mode);
         if (fieldRenderer.isContextLost()) {
-          showToast('WebGL context restore failed — reload or check browser GPU settings.');
+          showToast('WebGL context restore failed - reload or check browser GPU settings.');
         } else {
           showToast('WebGL graphics context restored.');
         }

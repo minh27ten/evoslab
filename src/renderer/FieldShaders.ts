@@ -44,7 +44,7 @@ vec2 wrapOrClampUv(vec2 uv, vec2 minUv, vec2 maxUv) {
   return clamp(uv, minUv, maxUv);
 }
 
-vec3 computeTerrainSubstrate(vec2 uv, vec4 tData) {
+vec3 computeTerrainSubstrate(vec2 uv, vec2 cUv, vec2 minUv, vec2 maxUv, vec4 tData) {
   float codeVal = floor(tData.r * 5.0 + 0.5);
   float waterProx = tData.g;
   float fertility = tData.b;
@@ -58,11 +58,22 @@ vec3 computeTerrainSubstrate(vec2 uv, vec4 tData) {
     // 0: Water (cerulean / sapphire abyss)
     baseCol = mix(vec3(0.028, 0.125, 0.245), vec3(0.055, 0.270, 0.440), 0.35 + 0.65 * fertility);
   } else if (codeVal < 1.5) {
-    // 1: Impassable Rock (crisp basalt slate + bevel edge highlight)
+    // 1: Impassable Rock (crisp basalt slate + outer-perimeter bevel only)
     baseCol = vec3(0.220, 0.275, 0.355);
-    vec2 cellFrac = abs(fract(uv * uGridSize) - 0.5);
-    float edgeBoost = smoothstep(0.32, 0.50, max(cellFrac.x, cellFrac.y));
-    baseCol = mix(baseCol, vec3(0.355, 0.430, 0.535), edgeBoost * 0.48);
+    vec2 texel = 1.0 / uGridSize;
+    vec2 cellLocal = fract(uv * uGridSize);
+    float cL = floor(texture(uTerrainTex, wrapOrClampUv(cUv - vec2(texel.x, 0.0), minUv, maxUv)).r * 5.0 + 0.5);
+    float cR = floor(texture(uTerrainTex, wrapOrClampUv(cUv + vec2(texel.x, 0.0), minUv, maxUv)).r * 5.0 + 0.5);
+    float cU = floor(texture(uTerrainTex, wrapOrClampUv(cUv - vec2(0.0, texel.y), minUv, maxUv)).r * 5.0 + 0.5);
+    float cD = floor(texture(uTerrainTex, wrapOrClampUv(cUv + vec2(0.0, texel.y), minUv, maxUv)).r * 5.0 + 0.5);
+    float edgeL = abs(cL - 1.0) > 0.25 ? (1.0 - smoothstep(0.0, 0.22, cellLocal.x)) : 0.0;
+    float edgeU = abs(cU - 1.0) > 0.25 ? (1.0 - smoothstep(0.0, 0.22, cellLocal.y)) : 0.0;
+    float edgeR = abs(cR - 1.0) > 0.25 ? smoothstep(0.78, 1.0, cellLocal.x) : 0.0;
+    float edgeD = abs(cD - 1.0) > 0.25 ? smoothstep(0.78, 1.0, cellLocal.y) : 0.0;
+    float litEdge = max(edgeL, edgeU);
+    float darkEdge = max(edgeR, edgeD);
+    baseCol = mix(baseCol, vec3(0.390, 0.465, 0.575), litEdge * 0.58);
+    baseCol = mix(baseCol, vec3(0.115, 0.145, 0.195), darkEdge * 0.58);
   } else if (codeVal < 2.5) {
     // 2: Fertile Soil / Oasis (moss emerald enriched by shoreline moisture)
     baseCol = mix(vec3(0.035, 0.115, 0.082), vec3(0.070, 0.215, 0.135), 0.35 * fertility + 0.65 * waterProx);
@@ -100,7 +111,7 @@ void main() {
   vec2 maxUv = 1.0 - minUv;
   vec2 cUv = wrapOrClampUv(uv, minUv, maxUv);
   vec4 tMeta = texture(uTerrainTex, cUv);
-  vec3 color = computeTerrainSubstrate(uv, tMeta);
+  vec3 color = computeTerrainSubstrate(uv, cUv, minUv, maxUv, tMeta);
   vec4 data = texture(uFieldTex, cUv);
   float nutrient = data.r;
   float pSigned = clamp((data.g * 255.0 - 128.0) / 127.0, -1.0, 1.0);

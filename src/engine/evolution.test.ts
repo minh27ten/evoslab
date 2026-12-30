@@ -63,7 +63,7 @@ function sumFloat32(arr: Float32Array): number {
   return total;
 }
 
-describe('Stage 2 — Multi-segment Creatures, NEAT-lite Brains & Natural Selection', () => {
+describe('Stage 2 - Multi-segment Creatures, NEAT-lite Brains & Natural Selection', () => {
   it('runs deterministically with identical seeds including creature kinematics and genomes', () => {
     const engA = new SimulationEngine({ seed: 12345, preset: 'balanced_oasis', initialPopulation: 50 });
     const engB = new SimulationEngine({ seed: 12345, preset: 'balanced_oasis', initialPopulation: 50 });
@@ -664,7 +664,7 @@ function cloneForGuildCheck(base: ReturnType<typeof createStarterGenome>, diet: 
   return g;
 }
 
-describe('Regression fixes — NEAT bounds, Genome segments/gutLength, EliteArchive & FieldParams', () => {
+describe('Regression fixes - NEAT bounds, Genome segments/gutLength, EliteArchive & FieldParams', () => {
   it('caps hidden neurons at 64, drops dangling synapses, preserves gutLength in 0..1, keeps valid segment parents, and sanitizes EliteArchive/FieldParams', () => {
     const rng = new SeededRNG(7788);
     let nextInn = 500;

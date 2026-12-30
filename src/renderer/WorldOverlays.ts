@@ -560,7 +560,7 @@ function drawSingleRigidObject(
 
   if (obj.pushCount > 0 && hwPx > 14 && preset === 'scientific') {
     ctx.fillStyle = 'rgba(226, 232, 240, 0.78)';
-    ctx.font = "600 9px 'Space Mono', 'Cascadia Mono', Consolas, monospace";
+    ctx.font = "600 10px 'Space Mono', 'Cascadia Mono', Consolas, monospace";
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(`×${obj.pushCount}`, 0, 0);

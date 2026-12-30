@@ -53,6 +53,7 @@ export interface UseFullscreenAndHotkeysArgs {
   lastRenderAlphaRef: MutableRefObject<number>;
   aboutOpenRef: MutableRefObject<boolean>;
   metaOpenRef: MutableRefObject<boolean>;
+  onboardingVisibleRef?: MutableRefObject<boolean>;
   glassModeRef: MutableRefObject<boolean>;
   selectedCreatureIdRef: MutableRefObject<number | null>;
   visualPresetRef: MutableRefObject<VisualPreset>;
@@ -61,6 +62,7 @@ export interface UseFullscreenAndHotkeysArgs {
   setFollowSelected: (follow: boolean) => void;
   closeAboutModal: (restoreFocus?: boolean) => void;
   closeMetaPanel: (restoreFocus?: boolean) => void;
+  handleDismissOnboarding?: () => void;
   handleToggleAbout: () => void;
   handleToggleGlass: () => void;
   selectCreatureById: (id: number | null) => void;
@@ -88,6 +90,7 @@ export function useFullscreenAndHotkeys({
   lastRenderAlphaRef,
   aboutOpenRef,
   metaOpenRef,
+  onboardingVisibleRef,
   glassModeRef,
   selectedCreatureIdRef,
   visualPresetRef,
@@ -96,6 +99,7 @@ export function useFullscreenAndHotkeys({
   setFollowSelected,
   closeAboutModal,
   closeMetaPanel,
+  handleDismissOnboarding,
   handleToggleAbout,
   handleToggleGlass,
   selectCreatureById,
@@ -140,7 +144,7 @@ export function useFullscreenAndHotkeys({
         }
         setIsFullscreen(detectFullscreenActive());
       } else if (action === 'browser-native-hint') {
-        showToast('Browser fullscreen active — press F11 to exit.');
+        showToast('Browser fullscreen active: press F11 to exit.');
         return;
       } else if (
         doc.fullscreenEnabled === false &&
@@ -163,11 +167,11 @@ export function useFullscreenAndHotkeys({
         await Promise.resolve(rootEl.msRequestFullscreen());
         setIsFullscreen(detectFullscreenActive());
       } else {
-        showToast('Fullscreen API unavailable in this browser — press F11.');
+        showToast('Fullscreen API unavailable in this browser - press F11.');
       }
     } catch {
       setIsFullscreen(detectFullscreenActive());
-      showToast('Fullscreen request blocked — press F11.');
+      showToast('Fullscreen request blocked - press F11.');
     }
   }, [showToast]);
 
@@ -239,6 +243,10 @@ export function useFullscreenAndHotkeys({
         }
         if (metaOpenRef.current) {
           closeMetaPanel(true);
+          return;
+        }
+        if (onboardingVisibleRef?.current && handleDismissOnboarding) {
+          handleDismissOnboarding();
           return;
         }
         if (target && target.tagName === 'SELECT') {

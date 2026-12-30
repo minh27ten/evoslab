@@ -377,7 +377,7 @@ export function useWorldPersistence({
       return;
     }
     if (fieldRenderer.isContextLost()) {
-      showToast('WebGL context lost — cannot capture PNG.');
+      showToast('WebGL context lost - cannot capture PNG.');
       return;
     }
     capturingPngRef.current = true;

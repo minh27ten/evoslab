@@ -111,6 +111,7 @@ export function renderScientificAnnotations(
   worldH: number,
   isToroidal: boolean,
   isPrimaryPass = true,
+  placedLabelBoxes?: number[],
 ): void {
   const spd = Math.hypot(c.vx, c.vy);
   ctx.save();
@@ -202,18 +203,51 @@ export function renderScientificAnnotations(
     const fearTag = c.fearLevel > 0.28 ? ' [FEAR]' : '';
     const trophicTag = `T${c.realizedTrophicLevel.toFixed(1)}`;
     const hungerTag = c.starving ? ' !STARVING' : '';
-    ctx.font = "600 9.5px 'Space Mono', 'Cascadia Mono', Consolas, monospace";
-    ctx.fillStyle = c.starving
-      ? 'rgba(253, 186, 116, 0.92)'
-      : c.traits.dietKind === 'carnivore'
-        ? 'rgba(253, 164, 175, 0.90)'
-        : 'rgba(226, 232, 240, 0.86)';
-    ctx.textAlign = 'center';
-    ctx.fillText(
-      `[${roleTag}·${trophicTag}·${stageTag}·${planTag}] ${c.genome.speciesId} • ${Math.round(eFrac * 100)}%${fearTag}${migTag}${hungerTag}`,
-      sx,
-      labelY,
-    );
+    ctx.font = "600 10px 'Space Mono', 'Cascadia Mono', Consolas, monospace";
+    const labelText = `[${roleTag}·${trophicTag}·${stageTag}·${planTag}] ${c.genome.speciesId} • ${Math.round(eFrac * 100)}%${fearTag}${migTag}${hungerTag}`;
+    const textW = ctx.measureText(labelText).width;
+    const pillW = textW + 8;
+    const pillH = 14;
+    const minX = sx - pillW * 0.5;
+    const minY = labelY - 11;
+    const maxX = minX + pillW;
+    const maxY = minY + pillH;
+    let collides = false;
+    if (placedLabelBoxes) {
+      for (let b = 0; b < placedLabelBoxes.length; b += 4) {
+        if (
+          minX - 2 < placedLabelBoxes[b + 2] &&
+          maxX + 2 > placedLabelBoxes[b] &&
+          minY - 2 < placedLabelBoxes[b + 3] &&
+          maxY + 2 > placedLabelBoxes[b + 1]
+        ) {
+          collides = true;
+          break;
+        }
+      }
+      if (!collides) {
+        placedLabelBoxes.push(minX, minY, maxX, maxY);
+      }
+    }
+    if (!collides) {
+      const borderCol = c.starving
+        ? 'rgba(253, 186, 116, 0.72)'
+        : c.traits.dietKind === 'carnivore'
+          ? 'rgba(255, 46, 147, 0.72)'
+          : 'rgba(148, 163, 184, 0.55)';
+      ctx.fillStyle = 'rgba(5, 8, 17, 0.86)';
+      ctx.fillRect(minX, minY, pillW, pillH);
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(minX + 0.5, minY + 0.5, pillW - 1, pillH - 1);
+      ctx.fillStyle = c.starving
+        ? 'rgba(253, 186, 116, 0.96)'
+        : c.traits.dietKind === 'carnivore'
+          ? 'rgba(253, 164, 175, 0.95)'
+          : 'rgba(241, 245, 249, 0.94)';
+      ctx.textAlign = 'center';
+      ctx.fillText(labelText, sx, labelY);
+    }
   }
 
   ctx.restore();

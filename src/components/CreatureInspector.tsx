@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { Crosshair, Minimize2, X } from 'lucide-react';
 import { SHORT_MOTOR_NAMES } from '../core/neuralLabels.ts';
 import type { InspectedRelations } from '../core/terrariumObserver.ts';
@@ -51,6 +51,7 @@ export interface CreatureInspectorProps {
   onBringToFront?: () => void;
   onToggleFollow: () => void;
   onToggleCompact?: () => void;
+  onCompactWidthChange?: (width: number) => void;
   onToggleFollowHeir?: () => void;
   onOpenLabMode?: () => void;
   onNextTourShot?: () => void;
@@ -131,6 +132,7 @@ export const CreatureInspector = memo(function CreatureInspector({
   onBringToFront,
   onToggleFollow,
   onToggleCompact,
+  onCompactWidthChange,
   onToggleFollowHeir,
   onOpenLabMode,
   onNextTourShot,
@@ -140,6 +142,12 @@ export const CreatureInspector = memo(function CreatureInspector({
   onClose,
 }: CreatureInspectorProps) {
   const [activeTab, setActiveTab] = useState<InspectorTab>(() => (labMode ? 'both' : 'simple'));
+  const tabRefs = useRef<Record<InspectorTab, HTMLButtonElement | null>>({
+    simple: null,
+    both: null,
+    gen: null,
+    neat: null,
+  });
 
   const diet = DIET_LABELS[data.dietKind];
   const stage = STAGE_LABELS[data.lifeStage];
@@ -166,6 +174,7 @@ export const CreatureInspector = memo(function CreatureInspector({
         onBringToFront={onBringToFront}
         onToggleFollow={onToggleFollow}
         onToggleCompact={onToggleCompact}
+        onWidthChange={onCompactWidthChange}
         onToggleFollowHeir={onToggleFollowHeir}
         onNextTourShot={onNextTourShot}
         onClose={onClose}
@@ -226,17 +235,18 @@ export const CreatureInspector = memo(function CreatureInspector({
     .toLowerCase()
     .replace('_', ' ');
   const friendlyBodyPlan = BODY_PLAN_LABELS[data.bodyPlan].toLowerCase();
-  const friendlySummary = `${diet.label} (${friendlyBodyPlan} body) moving by ${friendlyLocomotion}. Currently ${liveAction.detail.toLowerCase()}.`;
+  const plainActionDetail = liveAction.detail.replace(/\s*\([Kr]-sel\)/gi, '');
+  const friendlySummary = `${diet.label} (${friendlyBodyPlan} body) moving by ${friendlyLocomotion}. Currently ${plainActionDetail.toLowerCase()}.`;
 
   return (
     <aside
       aria-label="Organism Inspector"
       onMouseDown={onBringToFront}
-      className={`absolute left-3 top-3 ${isSimpleView ? 'w-[330px]' : 'w-[392px]'} ${
+      className={`absolute left-3 top-3 ${showFullChrome ? 'w-[392px]' : 'w-[330px]'} ${
         bothDrawersOpen
-          ? 'max-w-[min(392px,calc(50%-18px))] xl:max-w-[calc(100%-24px)]'
+          ? 'max-w-[min(392px,calc(50%-18px))] 2xl:max-w-[calc(100%-24px)]'
           : 'max-w-[calc(100%-24px)]'
-      } max-h-[calc(100%-24px)] es-panel-contain overflow-hidden bg-white border-4 border-black brutal-shadow-lg ${zIndexClass} flex flex-col`}
+      } max-h-[calc(100%-24px)] es-panel-contain es-focus-inset overflow-hidden bg-white border-4 border-black brutal-shadow-lg ${zIndexClass} flex flex-col`}
       data-testid="creature-inspector"
     >
       {/* Identity Header */}
@@ -267,7 +277,7 @@ export const CreatureInspector = memo(function CreatureInspector({
           {prevInspectedId !== null && prevInspectedAlive && onJumpBack && (
             <button
               type="button"
-              className="brutal-btn-sm bg-white bg-dark-focus text-black px-1.5 py-0.5 text-[10px] font-bold"
+              className="brutal-btn-sm min-h-[24px] min-w-[24px] bg-white bg-dark-focus text-black px-1.5 py-0.5 text-[10px] font-bold inline-flex items-center justify-center"
               onClick={onJumpBack}
               data-testid="btn-inspector-back"
               title={`Back to #${prevInspectedId}`}
@@ -278,8 +288,8 @@ export const CreatureInspector = memo(function CreatureInspector({
           )}
           <button
             type="button"
-            className={`brutal-btn-sm px-1.5 py-0.5 text-[10px] font-bold inline-flex items-center gap-1 ${
-              followSelected ? 'bg-[#FF2E93] bg-pink-focus text-black' : 'bg-white bg-dark-focus text-black'
+            className={`brutal-btn-sm min-h-[24px] px-1.5 py-0.5 text-[10px] font-bold inline-flex items-center gap-1 ${
+              followSelected ? 'bg-[#FFE600] bg-dark-focus text-black' : 'bg-white bg-dark-focus text-black'
             }`}
             onClick={onToggleFollow}
             disabled={!data.alive}
@@ -288,13 +298,13 @@ export const CreatureInspector = memo(function CreatureInspector({
             title={data.alive ? 'Lock camera to follow this organism' : 'Cannot follow deceased organism'}
           >
             <Crosshair className="w-3 h-3" aria-hidden="true" />
-            <span>{followSelected ? 'Following' : 'Follow'}</span>
+            <span>{followSelected ? 'FOLLOWING' : 'FOLLOW'}</span>
           </button>
           {showFullChrome && onToggleFollowHeir && (
             <button
               type="button"
-              className={`brutal-btn-sm px-1.5 py-0.5 text-[10px] font-bold ${
-                followHeir ? 'bg-black bg-dark-focus text-[#FFE600]' : 'bg-white bg-dark-focus text-black'
+              className={`brutal-btn-sm min-h-[24px] px-1.5 py-0.5 text-[10px] font-bold ${
+                followHeir ? 'bg-[#FFE600] bg-dark-focus text-black' : 'bg-white bg-dark-focus text-black'
               }`}
               onClick={onToggleFollowHeir}
               aria-pressed={followHeir}
@@ -307,18 +317,18 @@ export const CreatureInspector = memo(function CreatureInspector({
           {onToggleCompact && (
             <button
               type="button"
-              className="brutal-btn-sm bg-white bg-dark-focus text-black p-1"
+              className="brutal-btn-sm min-h-[24px] min-w-[24px] bg-white bg-dark-focus text-black p-1 inline-flex items-center justify-center"
               onClick={onToggleCompact}
               data-testid="btn-inspector-compact"
-              aria-label="Minimize Inspector to compact pill"
-              title="Minimize to compact specimen pill"
+              aria-label="Minimize Inspector to mini badge"
+              title="Minimize to mini specimen badge"
             >
               <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           )}
           <button
             type="button"
-            className="brutal-btn-sm bg-white bg-dark-focus text-black p-1"
+            className="brutal-btn-sm min-h-[24px] min-w-[24px] bg-white bg-dark-focus text-black p-1 inline-flex items-center justify-center"
             onClick={onClose}
             data-testid="btn-close-inspector"
             aria-label="Close Organism Inspector"
@@ -347,7 +357,7 @@ export const CreatureInspector = memo(function CreatureInspector({
                   type="button"
                   onClick={() => onJumpToCreature(data.huntTargetId!)}
                   data-testid="btn-jump-hunt-target"
-                  className="border border-black bg-[#FFF6B3] hover:bg-[#FFE600] bg-dark-focus text-black px-1 py-0 text-[10px] font-bold cursor-pointer"
+                  className="border border-black bg-[#FFF6B3] hover:bg-[#FFE600] bg-dark-focus text-black px-1.5 min-h-[24px] inline-flex items-center text-[10px] font-bold cursor-pointer"
                   title={`Follow prey #${data.huntTargetId}`}
                 >
                   #{data.huntTargetId} →
@@ -368,7 +378,7 @@ export const CreatureInspector = memo(function CreatureInspector({
                   onClick={() => onJumpToCreature(relations.gestationMateId!)}
                   data-testid="inspector-gravid-badge"
                   title={`Jump to mate #${relations.gestationMateId}`}
-                  className="border border-black bg-[#FFE600] hover:bg-[#FFF6B3] bg-dark-focus text-black px-1 py-0 text-[10px] cursor-pointer"
+                  className="border border-black bg-[#FFE600] hover:bg-[#FFF6B3] bg-dark-focus text-black px-1.5 min-h-[24px] inline-flex items-center text-[10px] cursor-pointer"
                 >
                   GRAVID {data.gestationTimer}t
                 </button>
@@ -387,7 +397,7 @@ export const CreatureInspector = memo(function CreatureInspector({
                   onClick={() => onJumpToCreature(data.hostId!)}
                   data-testid="inspector-parasite-badge"
                   title={`Jump to host #${data.hostId}`}
-                  className="border border-black bg-[#FF2E93] bg-pink-focus text-black px-1 py-0 text-[10px] cursor-pointer"
+                  className="border border-black bg-[#FF2E93] bg-pink-focus text-black px-1.5 min-h-[24px] inline-flex items-center text-[10px] cursor-pointer"
                 >
                   PAR #{data.hostId} →
                 </button>
@@ -476,7 +486,11 @@ export const CreatureInspector = memo(function CreatureInspector({
 
       {/* Focus Tab Bar (shown in Lab Mode or after opening DNA & Brain) */}
       {showFullChrome && (
-      <div className="grid grid-cols-4 gap-1 bg-[#FFF6B3] border-b-[3px] border-black p-1.5 shrink-0">
+      <div
+        role="tablist"
+        aria-label="Inspector view"
+        className="grid grid-cols-4 gap-1 bg-[#FFF6B3] border-b-[3px] border-black p-1.5 shrink-0"
+      >
         {(
           [
             { id: 'simple', label: 'OVERVIEW', testId: 'inspector-tab-simple' },
@@ -484,17 +498,35 @@ export const CreatureInspector = memo(function CreatureInspector({
             { id: 'gen', label: 'GEN LAB', testId: 'inspector-tab-gen' },
             { id: 'neat', label: 'BRAIN', testId: 'inspector-tab-neat' },
           ] as const
-        ).map((tab) => {
+        ).map((tab, idx, allTabs) => {
           const selected = activeTab === tab.id;
           return (
             <button
               key={tab.id}
+              ref={(el) => {
+                tabRefs.current[tab.id] = el;
+              }}
               type="button"
+              role="tab"
+              aria-selected={selected}
+              tabIndex={selected ? 0 : -1}
               onClick={() => setActiveTab(tab.id)}
+              onKeyDown={(e) => {
+                let nextIdx = -1;
+                if (e.key === 'ArrowRight') nextIdx = (idx + 1) % allTabs.length;
+                else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + allTabs.length) % allTabs.length;
+                else if (e.key === 'Home') nextIdx = 0;
+                else if (e.key === 'End') nextIdx = allTabs.length - 1;
+                if (nextIdx >= 0) {
+                  e.preventDefault();
+                  const nextTab = allTabs[nextIdx].id;
+                  setActiveTab(nextTab);
+                  tabRefs.current[nextTab]?.focus();
+                }
+              }}
               data-testid={tab.testId}
-              aria-pressed={selected}
-              className={`brutal-btn-sm py-1 px-1 text-[10px] font-bold text-center ${
-                selected ? 'bg-black bg-dark-focus text-[#FFE600]' : 'bg-white bg-dark-focus text-black'
+              className={`brutal-btn-sm min-h-[24px] py-1 px-1 text-[10px] font-bold text-center ${
+                selected ? 'es-yellow-on-black bg-black bg-dark-focus text-[#FFE600]' : 'bg-white bg-dark-focus text-black'
               }`}
             >
               {tab.label}
@@ -505,7 +537,11 @@ export const CreatureInspector = memo(function CreatureInspector({
       )}
 
       {/* Scrollable Core Body */}
-      <div className="p-2.5 bg-[#FFF6B3] space-y-2.5 flex-1 min-h-0 overflow-y-auto">
+      <div
+        role={showFullChrome ? 'tabpanel' : undefined}
+        tabIndex={0}
+        className="p-2.5 bg-[#FFF6B3] space-y-2.5 flex-1 min-h-0 overflow-y-auto"
+      >
         {!data.alive && (
           <div className="border-[3px] border-black bg-[#FF2E93] text-black p-2 flex items-center justify-between gap-2 text-[11px] font-bold">
             <span>Organism deceased (final record).</span>
@@ -555,48 +591,50 @@ export const CreatureInspector = memo(function CreatureInspector({
                 >
                   {liveAction.tag}
                 </span>
-                <span className="truncate">{liveAction.detail}</span>
+                <span className="truncate">{plainActionDetail}</span>
               </div>
               <p className="text-[11px] font-normal leading-snug pt-0.5">
                 {friendlySummary}
               </p>
             </div>
 
-            <div className="space-y-1.5 font-bold tabular-nums text-[10px]">
-              <div className="space-y-0.5">
-                <div className="flex items-center justify-between">
-                  <span>Energy</span>
-                  <span>{formatFixed(energyPct, 0)}%</span>
+            {!showFullChrome && (
+              <div className="space-y-1.5 font-bold tabular-nums text-[10px]">
+                <div className="space-y-0.5">
+                  <div className="flex items-center justify-between">
+                    <span>Energy</span>
+                    <span>{formatFixed(energyPct, 0)}%</span>
+                  </div>
+                  <div className="h-2.5 border-2 border-black bg-[#FFF6B3]">
+                    <div
+                      className={`h-full ${data.starving ? 'bg-[#FF2E93]' : 'bg-[#34d399]'}`}
+                      style={{ width: `${energyPct}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="h-2.5 border-2 border-black bg-[#FFF6B3]">
-                  <div
-                    className={`h-full ${data.starving ? 'bg-[#FF2E93]' : 'bg-[#34d399]'}`}
-                    style={{ width: `${energyPct}%` }}
-                  />
+                <div className="space-y-0.5">
+                  <div className="flex items-center justify-between">
+                    <span>Health</span>
+                    <span>{formatFixed(healthPct, 0)}%</span>
+                  </div>
+                  <div className="h-2.5 border-2 border-black bg-[#FFF6B3]">
+                    <div
+                      className={`h-full ${healthPct < 35 ? 'bg-[#FF2E93]' : healthPct < 65 ? 'bg-[#FFE600]' : 'bg-[#34d399]'}`}
+                      style={{ width: `${healthPct}%` }}
+                    />
+                  </div>
+                </div>
+                <div className="space-y-0.5">
+                  <div className="flex items-center justify-between">
+                    <span>Age</span>
+                    <span>{formatFixed(agePct, 0)}%</span>
+                  </div>
+                  <div className="h-2.5 border-2 border-black bg-[#FFF6B3]">
+                    <div className="h-full bg-[#FFE600]" style={{ width: `${agePct}%` }} />
+                  </div>
                 </div>
               </div>
-              <div className="space-y-0.5">
-                <div className="flex items-center justify-between">
-                  <span>Health</span>
-                  <span>{formatFixed(healthPct, 0)}%</span>
-                </div>
-                <div className="h-2.5 border-2 border-black bg-[#FFF6B3]">
-                  <div
-                    className={`h-full ${healthPct < 35 ? 'bg-[#FF2E93]' : healthPct < 65 ? 'bg-[#FFE600]' : 'bg-[#34d399]'}`}
-                    style={{ width: `${healthPct}%` }}
-                  />
-                </div>
-              </div>
-              <div className="space-y-0.5">
-                <div className="flex items-center justify-between">
-                  <span>Age</span>
-                  <span>{formatFixed(agePct, 0)}%</span>
-                </div>
-                <div className="h-2.5 border-2 border-black bg-[#FFF6B3]">
-                  <div className="h-full bg-[#FFE600]" style={{ width: `${agePct}%` }} />
-                </div>
-              </div>
-            </div>
+            )}
 
             <button
               type="button"
@@ -605,9 +643,9 @@ export const CreatureInspector = memo(function CreatureInspector({
                 onOpenLabMode?.();
               }}
               data-testid="btn-inspector-open-lab"
-              className="w-full brutal-btn-sm bg-[#FFE600] bg-dark-focus text-black px-2.5 py-1.5 text-[11px] font-bold text-center"
+              className="w-full brutal-btn-sm min-h-[24px] bg-[#FFE600] bg-dark-focus text-black px-2.5 py-1.5 text-[11px] font-bold text-center"
             >
-              Open DNA &amp; Brain (Lab)
+              {labMode ? 'Open DNA & Brain' : 'Open DNA & Brain (Lab)'}
             </button>
           </section>
         )}
@@ -759,18 +797,18 @@ export const CreatureInspector = memo(function CreatureInspector({
                 <div className="border-2 border-black bg-[#FFF6B3] p-2 space-y-1 text-[10px]">
                   <div className="uppercase tracking-wider">Behavioral &amp; Lineage Traits</div>
                   <div className="grid grid-cols-3 gap-1 text-[10px] text-center">
-                    <div className="border border-black bg-white py-0.5">SOC {formatPct(data.genome.sociality, 0)}%</div>
-                    <div className="border border-black bg-white py-0.5">CAU {formatPct(data.genome.caution, 0)}%</div>
-                    <div className="border border-black bg-white py-0.5">EXP {formatPct(data.genome.exploration, 0)}%</div>
-                    <div className="border border-black bg-white py-0.5">MIG {formatPct(data.genome.migrationDrive, 0)}%</div>
-                    <div className="border border-black bg-white py-0.5">TOL {formatPct(data.genome.crowdTolerance, 0)}%</div>
-                    <div className="border border-black bg-white py-0.5">END {formatPct(data.genome.starvationEndurance, 0)}%</div>
-                    <div className="border border-black bg-white py-0.5">TER {formatPct(data.genome.territoriality, 0)}%</div>
-                    <div className="border border-black bg-white py-0.5">PCK {formatPct(data.genome.packCoordination, 0)}%</div>
-                    <div className="border border-black bg-white py-0.5">PLS {formatPct(data.genome.dietPlasticity, 0)}%</div>
-                    <div className="border border-black bg-white py-0.5">CLU {formatFixed(data.genome.clutchSize, 1)}</div>
-                    <div className="border border-black bg-white py-0.5">IMM {formatPct(data.genome.immuneInvestment, 0)}%</div>
-                    <div className="border border-black bg-white py-0.5">MAT {formatPct(data.somaticMaturity, 0)}%</div>
+                    <div className="border border-black bg-white py-0.5" title="Sociality (flocking attraction)">SOC {formatPct(data.genome.sociality, 0)}%</div>
+                    <div className="border border-black bg-white py-0.5" title="Caution (predator evasion bias)">CAU {formatPct(data.genome.caution, 0)}%</div>
+                    <div className="border border-black bg-white py-0.5" title="Exploration (roaming drive)">EXP {formatPct(data.genome.exploration, 0)}%</div>
+                    <div className="border border-black bg-white py-0.5" title="Migration Drive (seasonal dispersal)">MIG {formatPct(data.genome.migrationDrive, 0)}%</div>
+                    <div className="border border-black bg-white py-0.5" title="Crowd Tolerance (density stress limit)">TOL {formatPct(data.genome.crowdTolerance, 0)}%</div>
+                    <div className="border border-black bg-white py-0.5" title="Starvation Endurance (fasting efficiency)">END {formatPct(data.genome.starvationEndurance, 0)}%</div>
+                    <div className="border border-black bg-white py-0.5" title="Territoriality (home defense)">TER {formatPct(data.genome.territoriality, 0)}%</div>
+                    <div className="border border-black bg-white py-0.5" title="Pack Coordination (group hunting/moving)">PCK {formatPct(data.genome.packCoordination, 0)}%</div>
+                    <div className="border border-black bg-white py-0.5" title="Diet Plasticity (forage adaptability)">PLS {formatPct(data.genome.dietPlasticity, 0)}%</div>
+                    <div className="border border-black bg-white py-0.5" title="Clutch Size (offspring per brood)">CLU {formatFixed(data.genome.clutchSize, 1)}</div>
+                    <div className="border border-black bg-white py-0.5" title="Immune Investment (pathogen resistance)">IMM {formatPct(data.genome.immuneInvestment, 0)}%</div>
+                    <div className="border border-black bg-white py-0.5" title="Somatic Maturity (growth completion)">MAT {formatPct(data.somaticMaturity, 0)}%</div>
                   </div>
                 </div>
 
@@ -787,7 +825,7 @@ export const CreatureInspector = memo(function CreatureInspector({
                         <span>
                           #{idx} {seg.type.replaceAll('_', ' ')}
                         </span>
-                        <span>
+                        <span title="Segment radius and specialization strength">
                           r={seg.radius.toFixed(2)} · p={seg.paramA.toFixed(2)}
                         </span>
                       </div>
@@ -812,7 +850,7 @@ export const CreatureInspector = memo(function CreatureInspector({
                               type="button"
                               onClick={() => onJumpToCreature!(pid)}
                               data-testid={`btn-jump-parent-${pid}`}
-                              className="border border-black bg-white hover:bg-[#FFE600] bg-dark-focus text-black px-1 py-0 text-[10px] font-bold cursor-pointer"
+                              className="border border-black bg-white hover:bg-[#FFE600] bg-dark-focus text-black px-1.5 min-h-[24px] inline-flex items-center text-[10px] font-bold cursor-pointer"
                               title={`Follow parent #${pid}`}
                             >
                               #{pid}→
@@ -820,7 +858,7 @@ export const CreatureInspector = memo(function CreatureInspector({
                           ) : (
                             <span
                               key={pid}
-                              className="border border-dashed border-black bg-[#F2F2F2] text-[#555555] px-1 py-0 text-[10px] font-bold"
+                              className="border border-dashed border-black bg-[#FFF6B3] text-black px-1 py-0 text-[10px] font-bold"
                             >
                               #{pid}†
                             </span>
@@ -846,7 +884,7 @@ export const CreatureInspector = memo(function CreatureInspector({
                     <div className="text-[10px] uppercase">Spatial / Refuge / Aversion Memory</div>
                     <div>
                       Home {formatPct(data.homeStrength, 0)}% · Ref {formatPct(data.refugeStrength, 0)}% ·
-                      Avert {data.aversionTimer > 0 ? `${data.aversionTimer}t (${Math.round(data.aversionHue)}°)` : '—'}
+                      Avert {data.aversionTimer > 0 ? `${data.aversionTimer}t (${Math.round(data.aversionHue)}°)` : 'None'}
                     </div>
                   </div>
                 </div>

@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Dna, RotateCcw, Skull, Trash2, X, Zap } from 'lucide-react';
 import { WORLD_PRESETS } from '../engine/presets.ts';
 import type {
@@ -79,6 +79,46 @@ export const MetaEvolutionPanel = memo(function MetaEvolutionPanel({
   const activeElite = activeKey ? elites[activeKey] : undefined;
   const presetMismatch = Boolean(activeElite && activeElite.worldConfig.preset !== livePreset);
   const history = archive?.history ?? [];
+  const [armedReset, setArmedReset] = useState(false);
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (busy) {
+      setArmedReset(false);
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+        resetTimerRef.current = null;
+      }
+    }
+  }, [busy]);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleResetClick = () => {
+    if (armedReset) {
+      setArmedReset(false);
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+        resetTimerRef.current = null;
+      }
+      onResetArchive();
+      return;
+    }
+    setArmedReset(true);
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = window.setTimeout(() => {
+      setArmedReset(false);
+      resetTimerRef.current = null;
+    }, 3500);
+  };
 
   return (
     <aside
@@ -86,13 +126,13 @@ export const MetaEvolutionPanel = memo(function MetaEvolutionPanel({
       onMouseDown={onBringToFront}
       className={`absolute top-3 w-[368px] ${
         bothDrawersOpen
-          ? 'max-w-[min(368px,calc(50%-18px))] xl:max-w-[calc(100%-24px)]'
+          ? 'max-w-[min(368px,calc(50%-18px))] 2xl:max-w-[calc(100%-24px)]'
           : 'max-w-[calc(100%-24px)]'
       } ${
         hasInspector && (hasTerrainLegend || hasBottomDock)
-          ? 'max-h-[calc(100%-184px)]'
+          ? 'max-h-[calc(100%-212px)]'
           : 'max-h-[calc(100%-24px)]'
-      } es-panel-contain overflow-hidden bg-white border-4 border-black brutal-shadow-lg ${zIndexClass} flex flex-col ${
+      } es-panel-contain es-focus-inset overflow-hidden bg-white border-4 border-black brutal-shadow-lg ${zIndexClass} flex flex-col ${
         hasInspector ? 'right-3' : 'left-3'
       }`}
       data-testid="meta-evolution-panel"
@@ -165,18 +205,23 @@ export const MetaEvolutionPanel = memo(function MetaEvolutionPanel({
         <section className="border-[3px] border-black bg-white brutal-shadow-sm p-2.5 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="bg-[#FFE600] border-2 border-black px-1.5 py-0.5 text-[10px] font-bold">
-              AST SANDBOX &amp; ROLLBACK
+              RULE SANDBOX &amp; ROLLBACK
             </span>
             <button
               type="button"
               disabled={busy}
-              onClick={onResetArchive}
+              onClick={handleResetClick}
+              aria-pressed={armedReset}
               data-testid="btn-meta-reset-archive"
-              title="Reset MAP-Elites archive to baseline"
-              className="brutal-btn-sm bg-white bg-dark-focus text-black px-1.5 py-0.5 text-[10px] font-bold inline-flex items-center gap-1"
+              title={armedReset ? 'Click again within 3.5s to reset archive' : 'Reset MAP-Elites archive to baseline (2-step confirm)'}
+              className={`brutal-btn-sm min-h-[24px] px-1.5 py-0.5 text-[10px] font-bold inline-flex items-center gap-1 ${
+                armedReset
+                  ? 'bg-[#FF2E93] bg-pink-focus text-black'
+                  : 'bg-white bg-dark-focus text-black'
+              }`}
             >
               <Trash2 className="w-3 h-3" aria-hidden="true" />
-              <span>RESET</span>
+              <span>{armedReset ? 'CONFIRM RESET' : 'RESET ARCHIVE'}</span>
             </button>
           </div>
 
@@ -217,10 +262,10 @@ export const MetaEvolutionPanel = memo(function MetaEvolutionPanel({
               disabled={busy}
               onClick={onTestSyntaxError}
               data-testid="btn-meta-inject-syntax"
-              title="Inject broken syntax rule to verify AST rejection & rollback"
+              title="Inject broken syntax rule to verify validator rejection & rollback"
             >
               <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>TEST SYNTAX FAULT</span>
+              <span>TEST BAD RULE</span>
             </button>
 
             <button
@@ -243,7 +288,7 @@ export const MetaEvolutionPanel = memo(function MetaEvolutionPanel({
               role="status"
             >
               Archive baseline is {WORLD_PRESETS[activeElite.worldConfig.preset].label} (live world:{' '}
-              {WORLD_PRESETS[livePreset].label}). Click RESET to rebase archive.
+              {WORLD_PRESETS[livePreset].label}). Click RESET ARCHIVE to rebase archive.
             </div>
           )}
 
@@ -291,7 +336,7 @@ export const MetaEvolutionPanel = memo(function MetaEvolutionPanel({
                     className={`h-8 border-2 border-black text-[10px] font-bold tabular-nums flex items-center justify-center ${
                       cell
                         ? busy
-                          ? 'bg-[#FFF6B3] border-dashed cursor-not-allowed text-black'
+                          ? `cursor-wait ${getEliteCellColorClass(score, isActive)}`
                           : `brutal-btn-sm cursor-pointer ${getEliteCellColorClass(score, isActive)}`
                         : 'bg-[#FFF6B3] border-dashed cursor-not-allowed text-black'
                     }`}
@@ -310,7 +355,8 @@ export const MetaEvolutionPanel = memo(function MetaEvolutionPanel({
           </div>
 
           <div className="text-[10px] font-bold leading-snug">
-            X: Species Entropy (0-&gt;4) · Y: Morph. Diversity (0-&gt;4) · Active: [{activeKey || '-'}]
+            X: Species Entropy <span className="whitespace-nowrap">(0→4)</span> · Y: Morph. Diversity{' '}
+            <span className="whitespace-nowrap">(0→4)</span> · Active: [{activeKey || '-'}]
           </div>
         </section>
 

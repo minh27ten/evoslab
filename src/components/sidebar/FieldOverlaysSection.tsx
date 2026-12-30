@@ -10,7 +10,7 @@ const OVERLAY_ROWS: Array<{
   testId: string;
 }> = [
   { key: 'terrain', label: 'Terrain Biomes', hotkey: 'T', swatch: '#0f528a', testId: 'toggle-terrain' },
-  { key: 'nutrients', label: 'Nutrients / Lenia', hotkey: '1', swatch: '#34d399', testId: 'toggle-nutrients' },
+  { key: 'nutrients', label: 'Plants / Nutrients', hotkey: '1', swatch: '#34d399', testId: 'toggle-nutrients' },
   { key: 'pheromones', label: 'Pheromones', hotkey: '2', swatch: '#c084fc', testId: 'toggle-pheromones' },
   { key: 'hazard', label: 'Hazard / Toxin', hotkey: '3', swatch: '#fb923c', testId: 'toggle-hazard' },
   { key: 'temperature', label: 'Thermal Heatmap', hotkey: 'K', swatch: '#f97316', testId: 'toggle-temperature' },
@@ -20,7 +20,7 @@ const OVERLAY_ROWS: Array<{
   { key: 'sensorRays', label: 'Eye Sensor Rays', hotkey: '7', swatch: '#a7f3d0', testId: 'toggle-sensor-rays' },
   { key: 'objects', label: 'Pushable Objects', hotkey: '8', swatch: '#94a3b8', testId: 'toggle-objects' },
   { key: 'signals', label: 'Swarm Signals', hotkey: '9', swatch: '#fbbf24', testId: 'toggle-signals' },
-  { key: 'particles', label: 'FX Particles', hotkey: 'H', swatch: '#22d3ee', testId: 'toggle-particles' },
+  { key: 'particles', label: 'FX Particles', hotkey: 'H', swatch: '#FF2E93', testId: 'toggle-particles' },
 ];
 
 export interface FieldOverlaysSectionProps {
@@ -53,7 +53,7 @@ export const FieldOverlaysSection = memo(function FieldOverlaysSection({
         className="w-full flex items-center justify-between gap-2 text-left bg-dark-focus cursor-pointer"
       >
         <span className="text-[11px] font-bold bg-[#FFE600] border-2 border-black px-1.5 py-0.5">
-          [01] FIELD OVERLAYS
+          [04] FIELD OVERLAYS
         </span>
         <span className="border-2 border-black bg-white px-1 text-[10px] font-bold">
           {open ? '[-]' : '[+]'}
@@ -93,7 +93,7 @@ export const FieldOverlaysSection = memo(function FieldOverlaysSection({
             className="flex items-center justify-between text-[10px] font-bold border-t-2 border-black pt-1.5 tabular-nums"
             data-testid="hud-lod"
           >
-            <span>LOD: {lodLabel}</span>
+            <span>Detail: {lodLabel}</span>
             <span>
               FX: {activeParticles}/{MAX_PARTICLES}
             </span>

@@ -21,6 +21,7 @@ export interface ArenaOverlaysProps {
   dispatch: TerrariumDispatch | null;
   topBannerStyle: CSSProperties;
   visualPreset: VisualPreset;
+  temperatureOverlayOpen?: boolean;
   metaOpen: boolean;
   minimapOpen: boolean;
   telemetry: TelemetrySnapshot;
@@ -58,6 +59,7 @@ export const ArenaOverlays = memo(function ArenaOverlays({
   dispatch,
   topBannerStyle,
   visualPreset,
+  temperatureOverlayOpen = false,
   metaOpen,
   minimapOpen,
   telemetry,
@@ -125,8 +127,8 @@ export const ArenaOverlays = memo(function ArenaOverlays({
               <button
                 type="button"
                 onClick={onToggleTour}
-                className={`brutal-btn-sm px-1.5 py-0.5 text-[10px] font-bold ${
-                  tourActive ? 'bg-[#FF2E93] bg-pink-focus text-black' : 'bg-white bg-dark-focus text-black'
+                className={`brutal-btn-sm min-h-[24px] px-1.5 py-0.5 text-[10px] font-bold ${
+                  tourActive ? 'bg-[#FFE600] bg-dark-focus text-black' : 'bg-white bg-dark-focus text-black'
                 }`}
               >
                 TOUR
@@ -156,9 +158,9 @@ export const ArenaOverlays = memo(function ArenaOverlays({
                 onClick={onToggleGlass}
                 data-testid="btn-exit-glass"
                 title="Exit Terrarium Glass mode (Z / Esc)"
-                className="brutal-btn-sm bg-[#FFE600] bg-dark-focus text-black px-1.5 py-0.5 text-[10px] font-bold"
+                className="brutal-btn-sm min-h-[24px] bg-[#FFE600] bg-dark-focus text-black px-1.5 py-0.5 text-[10px] font-bold"
               >
-                EXIT GLASS · Z
+                EXIT GLASS [Z]
               </button>
             </div>
           )}
@@ -177,7 +179,7 @@ export const ArenaOverlays = memo(function ArenaOverlays({
             type="button"
             onClick={onNextTourShot}
             data-testid="btn-tour-next"
-            className="brutal-btn-sm bg-white bg-dark-focus text-black px-1.5 py-0 text-[10px] font-bold"
+            className="brutal-btn-sm min-h-[24px] min-w-[24px] bg-white bg-dark-focus text-black px-1 py-0 text-[10px] font-bold inline-flex items-center justify-center"
             title="Next Auto-Tour shot (N)"
             aria-label="Next Auto-Tour shot"
           >
@@ -186,10 +188,10 @@ export const ArenaOverlays = memo(function ArenaOverlays({
           <button
             type="button"
             onClick={onToggleTour}
-            className="brutal-btn-sm bg-white bg-dark-focus text-black px-1.5 py-0 text-[10px] font-bold"
+            className="brutal-btn-sm min-h-[24px] bg-white bg-dark-focus text-black px-1.5 py-0 text-[10px] font-bold"
             title="Pause Auto-Tour (A)"
           >
-            PAUSE · A
+            PAUSE [A]
           </button>
           <div className="pointer-events-none absolute left-0 right-0 bottom-0 h-[2px] bg-black">
             <div
@@ -253,74 +255,108 @@ export const ArenaOverlays = memo(function ArenaOverlays({
               onClick={onClearDispatch}
               data-testid="btn-dispatch-dismiss"
               aria-label="Dismiss dispatch"
-              className="brutal-btn-sm bg-white bg-dark-focus text-black p-0.5"
+              className="brutal-btn-sm min-h-[24px] min-w-[24px] bg-white bg-dark-focus text-black p-0.5 inline-flex items-center justify-center"
             >
-              <X className="w-2.5 h-2.5" aria-hidden="true" />
+              <X className="w-3 h-3" aria-hidden="true" />
             </button>
           </div>
         </div>
       )}
 
-      {visualPreset === 'scientific' && (
+      {(visualPreset === 'scientific' || temperatureOverlayOpen) && (
         <div
           className={`absolute ${
             !hasInspectedCreature && (glassMode || !metaOpen)
               ? 'left-3 bottom-3'
               : minimapOpen
-                ? 'right-[218px] bottom-3'
+                ? 'right-[232px] bottom-3'
                 : 'right-[86px] bottom-3'
-          } z-20 pointer-events-none select-none border-[3px] border-black bg-white text-black px-2.5 py-2 brutal-shadow-sm`}
-          data-testid="scientific-terrain-legend"
+          } z-20 pointer-events-none select-none flex flex-col gap-2 items-start`}
         >
-          <div className="flex items-center justify-between gap-3 border-b-2 border-black pb-1 mb-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider">
-              TERRAIN BIOMES
-            </span>
-            <div className="flex items-center gap-1">
-              {telemetry.stats.disturbance.kind !== 'none' && (
-                <span
-                  className="px-1.5 py-0.5 bg-[#FF2E93] border border-black text-[10px] font-bold uppercase text-black"
-                  data-testid="legend-disturbance"
-                >
-                  !{telemetry.stats.disturbance.kind.replace('_', ' ')}
+          {temperatureOverlayOpen && (
+            <div
+              className="border-[3px] border-black bg-white text-black px-2.5 py-1.5 brutal-shadow-sm"
+              data-testid="thermal-scale-legend"
+            >
+              <div className="text-[10px] font-bold uppercase tracking-wider border-b-2 border-black pb-0.5 mb-1">
+                THERMAL SCALE (Cold → Hot)
+              </div>
+              <div className="flex items-center gap-1 text-[10px] font-bold">
+                {[
+                  { hex: '#1c3394', label: 'Cold' },
+                  { hex: '#1fb3c2', label: 'Cool' },
+                  { hex: '#47cc6b', label: 'Mid' },
+                  { hex: '#faad29', label: 'Warm' },
+                  { hex: '#f5332e', label: 'Hot' },
+                ].map((stop) => (
+                  <span key={stop.label} className="inline-flex items-center gap-1">
+                    <span
+                      className="inline-block w-3 h-3 border border-black shrink-0"
+                      style={{ background: stop.hex }}
+                    />
+                    <span>{stop.label}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {visualPreset === 'scientific' && (
+            <div
+              className="border-[3px] border-black bg-white text-black px-2.5 py-2 brutal-shadow-sm"
+              data-testid="scientific-terrain-legend"
+            >
+              <div className="flex items-center justify-between gap-3 border-b-2 border-black pb-1 mb-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider">
+                  TERRAIN BIOMES
                 </span>
-              )}
-              <span
-                className="px-1.5 py-0.5 bg-[#FFE600] border border-black text-[10px] font-bold uppercase"
-                data-testid="legend-season"
-              >
-                {telemetry.stats.season.toUpperCase()} ·{' '}
-                {telemetry.stats.circadianPhase.toUpperCase()}
-              </span>
+                <div className="flex items-center gap-1">
+                  {telemetry.stats.disturbance.kind !== 'none' && (
+                    <span
+                      className="px-1.5 py-0.5 bg-[#FF2E93] border border-black text-[10px] font-bold uppercase text-black"
+                      data-testid="legend-disturbance"
+                    >
+                      !{telemetry.stats.disturbance.kind.replace('_', ' ')}
+                    </span>
+                  )}
+                  <span
+                    className="px-1.5 py-0.5 bg-[#FFE600] border border-black text-[10px] font-bold uppercase"
+                    data-testid="legend-season"
+                  >
+                    {telemetry.stats.season.toUpperCase()} ·{' '}
+                    {telemetry.stats.circadianPhase.toUpperCase()}
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1 text-[10px] leading-tight">
+                <div className="flex items-center gap-1.5">
+                  <span className="inline-block w-2.5 h-2.5 border border-black bg-[#0f528a] shrink-0" />
+                  <span className="font-bold">WATER</span>
+                  <span className="text-black">Drag barrier · Oasis flora</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="inline-block w-2.5 h-2.5 border border-black bg-[#465872] shrink-0" />
+                  <span className="font-bold">ROCK</span>
+                  <span className="text-black">Solid wall · Blocks LOS</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="inline-block w-2.5 h-2.5 border border-black bg-[#2c6e49] shrink-0" />
+                  <span className="font-bold">FERTILE</span>
+                  <span className="text-black">High flora · Carrying cap</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="inline-block w-2.5 h-2.5 border border-black bg-[#4a3524] shrink-0" />
+                  <span className="font-bold">BARREN</span>
+                  <span className="text-black">Sparse food · High drain</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="inline-block w-2.5 h-2.5 border border-black bg-[#154d47] shrink-0" />
+                  <span className="font-bold">REFUGE</span>
+                  <span className="text-black">Canopy cover · Stealth</span>
+                </div>
+              </div>
             </div>
-          </div>
-          <div className="space-y-1 text-[10px] leading-tight">
-            <div className="flex items-center gap-1.5">
-              <span className="inline-block w-2.5 h-2.5 border border-black bg-[#0f528a] shrink-0" />
-              <span className="font-bold">WATER</span>
-              <span className="text-black">Drag barrier · Oasis flora</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="inline-block w-2.5 h-2.5 border border-black bg-[#3f434a] shrink-0" />
-              <span className="font-bold">ROCK</span>
-              <span className="text-black">Solid wall · Blocks LOS</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="inline-block w-2.5 h-2.5 border border-black bg-[#2c6e49] shrink-0" />
-              <span className="font-bold">FERTILE</span>
-              <span className="text-black">High flora · Carrying cap</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="inline-block w-2.5 h-2.5 border border-black bg-[#8c6c46] shrink-0" />
-              <span className="font-bold">BARREN</span>
-              <span className="text-black">Sparse food · High drain</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="inline-block w-2.5 h-2.5 border border-black bg-[#1e4d38] shrink-0" />
-              <span className="font-bold">REFUGE</span>
-              <span className="text-black">Canopy cover · Stealth</span>
-            </div>
-          </div>
+          )}
         </div>
       )}
 

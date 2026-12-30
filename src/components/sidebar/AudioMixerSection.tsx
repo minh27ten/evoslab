@@ -59,7 +59,7 @@ export const AudioMixerSection = memo(function AudioMixerSection({
         className="w-full flex items-center justify-between gap-2 text-left bg-dark-focus cursor-pointer"
       >
         <span className="text-[11px] font-bold bg-[#FFE600] border-2 border-black px-1.5 py-0.5">
-          [07] SOUND &amp; MIXER
+          [05] SOUND &amp; MIXER
         </span>
         <span className="flex items-center gap-1 shrink-0">
           <span
@@ -116,7 +116,7 @@ export const AudioMixerSection = memo(function AudioMixerSection({
 
           <div
             className={`space-y-1.5 ${
-              settings.muted ? 'bg-[#F2F2F2] border-2 border-dashed border-black p-1.5 text-[#555555]' : ''
+              settings.muted ? 'bg-[#FFF6B3] border-2 border-dashed border-black p-1.5 text-black' : ''
             }`}
           >
             {SLIDER_ROWS.map((row) => {

@@ -34,7 +34,7 @@ const LAB_SHORTCUTS: ReadonlyArray<{ keys: string; action: string }> = [
   { keys: 'V', action: 'Cycle Cinematic / Scientific / Turbo' },
   { keys: '?', action: 'Toggle this guide' },
   { keys: 'Esc', action: 'Close modal, glass, or inspector' },
-  { keys: 'Double-Click', action: 'Zoom & follow in compact pill' },
+  { keys: 'Double-Click', action: 'Zoom & follow in mini badge' },
   { keys: 'Shift + Click', action: 'Inspect creature with any brush' },
   { keys: 'Left Drag', action: 'Probe cell, paint fields, or spawn' },
 ];
@@ -114,7 +114,7 @@ export const AboutModal = memo(function AboutModal({
         <div className="bg-[#FFE600] border-b-4 border-black px-4 py-2.5 flex items-center justify-between gap-3 shrink-0">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id="about-modal-title" className="text-sm font-bold tracking-tight uppercase">
-              EVOSLAB v{appVersion} - GUIDE &amp; SHORTCUTS
+              EVOSLAB <span className="normal-case">v{appVersion}</span> - GUIDE &amp; SHORTCUTS
             </h2>
             <span className="border-2 border-black bg-black text-[#FFE600] px-1.5 py-0.5 text-[10px] font-bold">
               FREE · OFFLINE
@@ -158,7 +158,7 @@ export const AboutModal = memo(function AboutModal({
                   className="brutal-btn-sm bg-[#FFE600] bg-dark-focus text-black px-2.5 py-1 text-[11px] font-bold inline-flex items-center gap-1"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Replay 3-Step Guide</span>
+                  <span>Replay Quick Guide</span>
                 </button>
               </div>
             )}
@@ -190,7 +190,7 @@ export const AboutModal = memo(function AboutModal({
                 data-testid="btn-toggle-all-shortcuts"
                 className="w-full brutal-btn-sm bg-white bg-dark-focus text-black px-2.5 py-1.5 text-[11px] font-bold flex items-center justify-between"
               >
-                <span>All 26 Lab Shortcuts</span>
+                <span>More Lab Shortcuts ({LAB_SHORTCUTS.length})</span>
                 {showAllShortcuts ? (
                   <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
                 ) : (

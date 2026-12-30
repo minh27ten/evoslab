@@ -4,5 +4,5 @@
   "edition": "single",
   "outDir": "dist",
   "filename": "EvoSlab.html",
-  "titleTemplate": "EvoSlab v{{version}} — Offline Artificial Life &amp; Evolution Simulator"
+  "titleTemplate": "EvoSlab v{{version}} - Offline Artificial Life &amp; Evolution Simulator"
 }

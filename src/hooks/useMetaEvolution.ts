@@ -39,7 +39,7 @@ function getMetaPresetMismatchMessage(
   if (!active || active.worldConfig.preset === engine.config.preset) {
     return null;
   }
-  return `Archive belongs to ${WORLD_PRESETS[active.worldConfig.preset].label}; click RESET to rebase for ${WORLD_PRESETS[engine.config.preset].label}.`;
+  return `Archive belongs to ${WORLD_PRESETS[active.worldConfig.preset].label}; click RESET ARCHIVE to rebase for ${WORLD_PRESETS[engine.config.preset].label}.`;
 }
 
 export interface UseMetaEvolutionArgs {
@@ -212,13 +212,13 @@ export function useMetaEvolution({
           1,
         );
         const msg = result.committed
-          ? `${actionLabel}: PASSED — Updated cell [${targetCell}] (score ${scoreStr}%).`
-          : `${actionLabel}: PASSED — Below incumbent in cell [${targetCell}] (score ${scoreStr}%, active [${result.activeStableEliteKey}]).`;
+          ? `${actionLabel}: PASSED - Updated cell [${targetCell}] (score ${scoreStr}%).`
+          : `${actionLabel}: PASSED - Below incumbent in cell [${targetCell}] (score ${scoreStr}%, active [${result.activeStableEliteKey}]).`;
         setMetaLastSummary(msg);
         playUiCue?.('meta_pass');
         showToast(msg);
       } else {
-        const msg = `${actionLabel}: REJECTED (${result.validation.reason}) — Rolled back to cell [${result.activeStableEliteKey}].`;
+        const msg = `${actionLabel}: REJECTED (${result.validation.reason}) - Rolled back to cell [${result.activeStableEliteKey}].`;
         setMetaLastSummary(msg);
         playUiCue?.('meta_fail');
         showToast(msg);
@@ -303,7 +303,7 @@ export function useMetaEvolution({
         const preStatus = pipeline.getStatus(engine.config);
         const candidate = preStatus.archive.elites[cellKey];
         if (candidate && candidate.worldConfig.preset !== engine.config.preset) {
-          const msg = `Archive belongs to ${WORLD_PRESETS[candidate.worldConfig.preset].label}; click RESET to rebase for ${WORLD_PRESETS[engine.config.preset].label}.`;
+          const msg = `Archive belongs to ${WORLD_PRESETS[candidate.worldConfig.preset].label}; click RESET ARCHIVE to rebase for ${WORLD_PRESETS[engine.config.preset].label}.`;
           setMetaLastSummary(msg);
           showToast(msg);
           return;

@@ -23,7 +23,7 @@ export const FieldMetricsSection = memo(function FieldMetricsSection({
         className="w-full flex items-center justify-between gap-2 text-left bg-dark-focus cursor-pointer"
       >
         <span className="text-[11px] font-bold bg-[#FFE600] border-2 border-black px-1.5 py-0.5">
-          [05] CONTINUOUS FIELDS
+          [03] CONTINUOUS FIELDS
         </span>
         <span className="border-2 border-black bg-white px-1 text-[10px] font-bold">
           {open ? '[-]' : '[+]'}

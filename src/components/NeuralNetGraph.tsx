@@ -17,7 +17,7 @@ export interface NeuralNetGraphProps {
 }
 
 const SVG_W = 356;
-const HEADER_H = 18;
+const HEADER_H = 20;
 
 interface StaticNeuronMeta {
   id: number;
@@ -202,10 +202,10 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
 
   const svgHeight =
     viewMode === 'all'
-      ? 480
+      ? 560
       : compactHeight
-        ? Math.max(236, Math.min(286, 68 + Math.max(displayedSensors.length, t1Nodes.length, t2Nodes.length, motorNodes.length) * 18))
-        : 336;
+        ? Math.max(256, Math.min(312, 74 + Math.max(displayedSensors.length, t1Nodes.length, t2Nodes.length, motorNodes.length) * 19))
+        : 360;
 
   const posMap = useMemo(() => {
     const pMap = new Map<number, { x: number; y: number }>();
@@ -214,7 +214,7 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
 
     for (let i = 0; i < displayedSensors.length; i++) {
       pMap.set(displayedSensors[i].id, {
-        x: 84,
+        x: 92,
         y: distributeY(i, displayedSensors.length, topY, bottomY),
       });
     }
@@ -225,7 +225,7 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
       for (let i = 0; i < nodes.length; i++) {
         const col = twoCol ? i % 2 : 0;
         const row = twoCol ? Math.floor(i / 2) : i;
-        const x = twoCol ? (col === 0 ? centerX - 9 : centerX + 9) : centerX;
+        const x = twoCol ? (col === 0 ? centerX - 11 : centerX + 11) : centerX;
         const y = distributeY(row, colRows, topY + 6, bottomY - 6);
         pMap.set(nodes[i].id, { x, y });
       }
@@ -236,7 +236,7 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
 
     for (let i = 0; i < motorNodes.length; i++) {
       pMap.set(motorNodes[i].id, {
-        x: 248,
+        x: 240,
         y: distributeY(i, motorNodes.length, topY + 10, bottomY - 10),
       });
     }
@@ -325,22 +325,22 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
         <line x1={176} y1={0} x2={176} y2={svgHeight} stroke="rgba(0,0,0,0.14)" strokeWidth={1} strokeDasharray="3 3" />
         <line x1={232} y1={0} x2={232} y2={svgHeight} stroke="rgba(0,0,0,0.14)" strokeWidth={1} strokeDasharray="3 3" />
 
-        <text x={58} y={12} textAnchor="middle" fontSize="8" fontWeight="bold" fill="#000000" fontFamily="var(--font-mono)">
+        <text x={58} y={14} textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#000000" fontFamily="var(--font-mono)">
           IN ({displayedSensors.length}/{SENSOR_COUNT})
         </text>
-        <text x={147} y={12} textAnchor="middle" fontSize="8" fontWeight="bold" fill="#000000" fontFamily="var(--font-mono)">
-          T1 ({t1Nodes.length}/{MAX_HIDDEN_TIER1})
+        <text x={147} y={14} textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#000000" fontFamily="var(--font-mono)">
+          T1 ({t1Nodes.length})
         </text>
-        <text x={204} y={12} textAnchor="middle" fontSize="8" fontWeight="bold" fill="#000000" fontFamily="var(--font-mono)">
-          T2 ({t2Nodes.length}/{MAX_HIDDEN_TIER2})
+        <text x={204} y={14} textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#000000" fontFamily="var(--font-mono)">
+          T2 ({t2Nodes.length})
         </text>
-        <text x={294} y={12} textAnchor="middle" fontSize="8" fontWeight="bold" fill="#000000" fontFamily="var(--font-mono)">
+        <text x={294} y={14} textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#000000" fontFamily="var(--font-mono)">
           OUT ({MOTOR_COUNT})
         </text>
 
         {/* Empty Tier Placeholders */}
         {t1Nodes.length === 0 && (
-          <g opacity={0.5}>
+          <g>
             <rect
               x={132}
               y={svgHeight * 0.5 - 18}
@@ -348,16 +348,16 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
               height={36}
               fill="#FFF6B3"
               stroke="#000000"
-              strokeWidth={1}
+              strokeWidth={1.2}
               strokeDasharray="3 2"
             />
-            <text x={148} y={svgHeight * 0.5 + 3} textAnchor="middle" fontSize="8" fontWeight="bold" fill="#000000" fontFamily="var(--font-mono)">
+            <text x={148} y={svgHeight * 0.5 + 4} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000000" fontFamily="var(--font-mono)">
               0
             </text>
           </g>
         )}
         {t2Nodes.length === 0 && (
-          <g opacity={0.5}>
+          <g>
             <rect
               x={188}
               y={svgHeight * 0.5 - 18}
@@ -365,10 +365,10 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
               height={36}
               fill="#FFF6B3"
               stroke="#000000"
-              strokeWidth={1}
+              strokeWidth={1.2}
               strokeDasharray="3 2"
             />
-            <text x={204} y={svgHeight * 0.5 + 3} textAnchor="middle" fontSize="8" fontWeight="bold" fill="#000000" fontFamily="var(--font-mono)">
+            <text x={204} y={svgHeight * 0.5 + 4} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000000" fontFamily="var(--font-mono)">
               0
             </text>
           </g>
@@ -434,29 +434,43 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
           const active = Math.abs(safeVal) > 0.2;
           const isWired = connectedNodeIds.has(meta.id);
           const dimmed = focusNodeId !== null && !connectedToFocus.has(meta.id);
-          const sz = viewMode === 'all' ? (active ? 7.5 : 6.5) : active ? 8.5 : 7.5;
+          const sz = viewMode === 'all' ? (active ? 8 : 7) : active ? 9 : 8;
+          const sensorName = SHORT_SENSOR_NAMES[meta.id] ?? `S${meta.id}`;
           return (
             <g
               key={meta.id}
-              opacity={dimmed ? 0.35 : isWired || active ? 1 : 0.68}
+              role="button"
+              tabIndex={0}
+              aria-label={`Sensor ${sensorName} value ${safeVal.toFixed(2)}`}
+              aria-pressed={pinnedNodeId === meta.id}
+              opacity={dimmed ? 0.35 : isWired || active ? 1 : 0.72}
               style={{ cursor: 'pointer' }}
               onMouseEnter={() => setHoveredNodeId(meta.id)}
               onMouseLeave={() => setHoveredNodeId((curr) => (curr === meta.id ? null : curr))}
+              onFocus={() => setHoveredNodeId(meta.id)}
+              onBlur={() => setHoveredNodeId((curr) => (curr === meta.id ? null : curr))}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setPinnedNodeId((curr) => (curr === meta.id ? null : meta.id));
+                }
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 setPinnedNodeId((curr) => (curr === meta.id ? null : meta.id));
               }}
             >
               <text
-                x={p.x - 7}
-                y={p.y + 3}
+                x={p.x - 8}
+                y={p.y + 3.5}
                 textAnchor="end"
-                fontSize={viewMode === 'all' ? '7.5' : '8.5'}
+                fontSize="10.5"
                 fontWeight={active || focusNodeId === meta.id ? 'bold' : 'normal'}
                 fill="#000000"
                 fontFamily="var(--font-mono)"
               >
-                {SHORT_SENSOR_NAMES[meta.id] ?? `S${meta.id}`}
+                {sensorName}
               </text>
               <rect
                 x={p.x - sz * 0.5}
@@ -483,10 +497,23 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
           return (
             <g
               key={meta.id}
+              role="button"
+              tabIndex={0}
+              aria-label={`Hidden T${meta.layer} neuron #${meta.id} ${n?.activation ?? 'tanh'} value ${safeVal.toFixed(2)}`}
+              aria-pressed={pinnedNodeId === meta.id}
               opacity={dimmed ? 0.35 : 1}
               style={{ cursor: 'pointer' }}
               onMouseEnter={() => setHoveredNodeId(meta.id)}
               onMouseLeave={() => setHoveredNodeId((curr) => (curr === meta.id ? null : curr))}
+              onFocus={() => setHoveredNodeId(meta.id)}
+              onBlur={() => setHoveredNodeId((curr) => (curr === meta.id ? null : curr))}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setPinnedNodeId((curr) => (curr === meta.id ? null : meta.id));
+                }
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 setPinnedNodeId((curr) => (curr === meta.id ? null : meta.id));
@@ -494,10 +521,10 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
             >
               {isMemory && (
                 <rect
-                  x={p.x - 9}
-                  y={p.y - 9}
-                  width={18}
-                  height={18}
+                  x={p.x - 10.5}
+                  y={p.y - 10.5}
+                  width={21}
+                  height={21}
                   fill="none"
                   stroke="#000000"
                   strokeWidth={1.1}
@@ -505,19 +532,19 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
                 />
               )}
               <rect
-                x={p.x - 6.5}
-                y={p.y - 6.5}
-                width={13}
-                height={13}
+                x={p.x - 8}
+                y={p.y - 8}
+                width={16}
+                height={16}
                 fill={nodeFillColor(safeVal)}
                 stroke={focusNodeId === meta.id ? '#FF2E93' : nodeStrokeColor(safeVal)}
                 strokeWidth={focusNodeId === meta.id ? 2.2 : safeVal <= -0.05 && Math.abs(safeVal) <= 0.5 ? 1.8 : active ? 2 : 1.3}
               />
               <text
                 x={p.x}
-                y={p.y + 2.5}
+                y={p.y + 3.5}
                 textAnchor="middle"
-                fontSize="7"
+                fontSize="10.5"
                 fontWeight="bold"
                 fill="#000000"
                 fontFamily="var(--font-mono)"
@@ -537,8 +564,9 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
           const active = Math.abs(safeVal) > 0.25;
           const isSigned = meta.activation === 'tanh';
           const dimmed = focusNodeId !== null && !connectedToFocus.has(meta.id);
-          const gx = 308;
-          const gw = 40;
+          const motorName = SHORT_MOTOR_NAMES[mIdx] ?? `M${mIdx}`;
+          const gx = 306;
+          const gw = 42;
           const midG = gx + gw * 0.5;
           const barX = isSigned
             ? safeVal >= 0
@@ -552,10 +580,23 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
           return (
             <g
               key={meta.id}
+              role="button"
+              tabIndex={0}
+              aria-label={`Motor ${motorName} value ${safeVal.toFixed(2)}`}
+              aria-pressed={pinnedNodeId === meta.id}
               opacity={dimmed ? 0.35 : 1}
               style={{ cursor: 'pointer' }}
               onMouseEnter={() => setHoveredNodeId(meta.id)}
               onMouseLeave={() => setHoveredNodeId((curr) => (curr === meta.id ? null : curr))}
+              onFocus={() => setHoveredNodeId(meta.id)}
+              onBlur={() => setHoveredNodeId((curr) => (curr === meta.id ? null : curr))}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setPinnedNodeId((curr) => (curr === meta.id ? null : meta.id));
+                }
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 setPinnedNodeId((curr) => (curr === meta.id ? null : meta.id));
@@ -572,14 +613,14 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
               />
               <text
                 x={p.x + 8}
-                y={p.y + 3}
+                y={p.y + 3.5}
                 textAnchor="start"
-                fontSize="8.5"
+                fontSize="10.5"
                 fontWeight={active || focusNodeId === meta.id ? 'bold' : 'normal'}
                 fill="#000000"
                 fontFamily="var(--font-mono)"
               >
-                {SHORT_MOTOR_NAMES[mIdx] ?? `M${mIdx}`}
+                {motorName}
               </text>
               <rect
                 x={gx}
@@ -611,22 +652,22 @@ export const NeuralNetGraph = memo(function NeuralNetGraph({
         {focusInfo ?? 'Hover or click any neuron to trace its circuit'}
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] font-bold" data-testid="neural-legend">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-bold" data-testid="neural-legend">
         <span className="inline-flex items-center gap-1">
-          <span className="w-2.5 h-2.5 border border-black inline-block bg-black" />
-          Pos (+)
+          <span className="w-3.5 border-t-2 border-black inline-block" />
+          + Weight
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="w-2.5 h-2.5 border border-black inline-block bg-[#FF2E93]" />
-          Neg (-)
+          <span className="w-3.5 border-t-2 border-[#FF2E93] inline-block" />
+          - Weight
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="w-3.5 border-t-2 border-dashed border-black inline-block" />
+          Recurrent
         </span>
         <span className="inline-flex items-center gap-1">
           <span className="w-2.5 h-2.5 border border-black inline-block bg-[#FFE600]" />
           Active
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="w-3 border-t-2 border-dashed border-black inline-block" />
-          Recurrent
         </span>
         <span className="inline-flex items-center gap-1">
           <span className="w-2.5 h-2.5 border border-dashed border-black inline-block bg-white" />

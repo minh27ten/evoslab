@@ -35,7 +35,7 @@ function assertBoundedNoNaN(arr: Float32Array, minBound = 0): void {
   assert.ok(max <= 1, `Expected max <= 1, got ${max}`);
 }
 
-describe('Stage 1 — Headless WorldGrid & SimulationEngine', () => {
+describe('Stage 1 - Headless WorldGrid & SimulationEngine', () => {
   it('produces bit-identical deterministic buffers for identical seeds', () => {
     const engA = new SimulationEngine({ seed: 98765, preset: 'balanced_oasis', initialPopulation: 0 });
     const engB = new SimulationEngine({ seed: 98765, preset: 'balanced_oasis', initialPopulation: 0 });

@@ -35,7 +35,7 @@ export const BrushToolsSection = memo(function BrushToolsSection({
         className="w-full flex items-center justify-between gap-2 text-left bg-dark-focus cursor-pointer"
       >
         <span className="text-[11px] font-bold bg-[#FFE600] border-2 border-black px-1.5 py-0.5">
-          [02] INTERACTIVE BRUSH
+          [06] INTERACTIVE BRUSH
         </span>
         <span className="border-2 border-black bg-white px-1 text-[10px] font-bold">
           {open ? '[-]' : '[+]'}
@@ -52,7 +52,7 @@ export const BrushToolsSection = memo(function BrushToolsSection({
                   key={tool.id}
                   type="button"
                   className={`brutal-btn-sm px-2 py-1 text-[11px] font-bold flex items-center gap-1.5 ${
-                    active ? 'bg-[#FF2E93] bg-pink-focus text-black' : 'bg-white text-black'
+                    active ? 'bg-[#FFE600] bg-dark-focus text-black' : 'bg-white text-black'
                   }`}
                   onClick={() => onBrushChange({ tool: tool.id })}
                   data-testid={`brush-${tool.id}`}
@@ -140,7 +140,7 @@ export const FieldPhysicsSection = memo(function FieldPhysicsSection({
           className="flex-1 flex items-center justify-between gap-2 text-left bg-dark-focus cursor-pointer"
         >
           <span className="text-[11px] font-bold bg-[#FFE600] border-2 border-black px-1.5 py-0.5">
-            [03] FIELD PHYSICS
+            [07] FIELD PHYSICS
           </span>
           <span className="border-2 border-black bg-white px-1 text-[10px] font-bold">
             {open ? '[-]' : '[+]'}
@@ -180,7 +180,7 @@ export const FieldPhysicsSection = memo(function FieldPhysicsSection({
 
           <div className="space-y-1">
             <div className="flex items-center justify-between text-[11px] font-bold tabular-nums">
-              <label htmlFor="evoslab-param-growth">Lenia Growth Rate</label>
+              <label htmlFor="evoslab-param-growth">Plant Growth Rate</label>
               <span>{fieldParams.nutrientGrowthRate.toFixed(3)}</span>
             </div>
             <input
@@ -191,7 +191,7 @@ export const FieldPhysicsSection = memo(function FieldPhysicsSection({
               step={0.002}
               value={fieldParams.nutrientGrowthRate}
               onChange={(e) => onFieldParamChange('nutrientGrowthRate', Number(e.target.value))}
-              aria-label="Lenia Growth Rate"
+              aria-label="Plant Growth Rate"
               aria-valuetext={fieldParams.nutrientGrowthRate.toFixed(3)}
               className="brutal-range w-full"
             />
