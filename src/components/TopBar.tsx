@@ -312,7 +312,7 @@ export const TopBar = memo(function TopBar({
             data-testid="btn-audio-toggle"
             data-audio-mute-toggle="true"
             aria-pressed={!audioMuted}
-            aria-label={audioMuted ? 'Unmute sound (U)' : 'Mute sound (U)'}
+            aria-label={audioMuted ? 'MUTE - Unmute sound (U)' : 'SND - Mute sound (U)'}
             title={audioMuted ? 'Unmute sound (U)' : 'Mute sound (U)'}
             className={`brutal-btn-sm min-h-[24px] px-1.5 lg:px-2 py-0.5 text-[10px] font-bold inline-flex items-center gap-1 ${
               audioMuted
@@ -838,7 +838,7 @@ export const TopBar = memo(function TopBar({
               data-testid="btn-audio-toggle"
               data-audio-mute-toggle="true"
               aria-pressed={!audioMuted}
-              aria-label={audioMuted ? 'Unmute terrarium soundscape (U)' : 'Mute terrarium soundscape (U)'}
+              aria-label={audioMuted ? 'MUTE - Unmute terrarium soundscape (U)' : 'SND - Mute terrarium soundscape (U)'}
               title={
                 audioMuted
                   ? 'Unmute soundscape (U)'

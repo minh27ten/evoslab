@@ -69,7 +69,7 @@ export const OnboardingCard = memo(function OnboardingCard({
           type="button"
           onClick={onDismiss}
           data-testid="btn-dismiss-onboarding"
-          aria-label="Close quick guide"
+          aria-label="Got it, close quick guide"
           title="Close guide (Esc to close, ? to reopen)"
           className="brutal-btn-sm min-h-[24px] min-w-[24px] bg-[#FF2E93] bg-pink-focus text-black px-2 py-0.5 text-[10px] font-bold inline-flex items-center justify-center gap-0.5"
         >

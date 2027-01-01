@@ -582,7 +582,7 @@ export const WorldMinimap = memo(
               drawMinimap(true);
             }}
             data-testid="btn-minimap-reset"
-            aria-label="Reset camera zoom (0)"
+            aria-label="Reset camera zoom 1:1 (0)"
             title="Reset zoom 1:1 (0)"
             className="brutal-btn-sm min-h-[24px] min-w-[24px] bg-white bg-dark-focus text-black px-1 py-0 text-[10px] font-bold leading-tight inline-flex items-center justify-center"
           >
